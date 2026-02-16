@@ -1,0 +1,346 @@
+<!-- Example: How to Update Your Frontend Files to Use the API -->
+<!-- Copy this pattern to login.html, signup.html, etc. -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-container">
+        <h1>Welcome Back! 💕</h1>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" required>
+            </div>
+            
+            <button type="submit" class="btn-primary">Login</button>
+            
+            <p class="signup-link">
+                Don't have an account? <a href="signup.html">Sign up here</a>
+            </p>
+        </form>
+    </div>
+
+    <!-- Include the API service -->
+    <script src="api-service.js"></script>
+    
+    <!-- Your login logic -->
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                // Call API to login
+                const response = await apiService.auth.login(email, password);
+                
+                if (response && response.token) {
+                    // Token is already saved by apiService.auth.login()
+                    alert('Login successful! 🎉');
+                    window.location.href = 'dashboard.html';
+                }
+            } catch (error) {
+                alert('Login failed: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>
+
+<!-- ===================================== -->
+<!-- Example: Dashboard.html -->
+<!-- ===================================== -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <h1>LoveLoop Dashboard 💕</h1>
+        <button id="logoutBtn" class="btn-logout">Logout</button>
+    </nav>
+
+    <div class="dashboard-container">
+        <div class="user-info">
+            <h2>Profile</h2>
+            <p id="userEmail"></p>
+            <p id="relationshipType"></p>
+        </div>
+
+        <div class="cards-section">
+            <h2>Recent Memories</h2>
+            <div id="memoriesContainer" class="cards-grid">
+                <!-- Will be populated from API -->
+            </div>
+        </div>
+
+        <div class="cards-section">
+            <h2>Your Notes</h2>
+            <div id="notesContainer" class="cards-grid">
+                <!-- Will be populated from API -->
+            </div>
+        </div>
+    </div>
+
+    <script src="api-service.js"></script>
+    
+    <script>
+        // Check if logged in
+        if (!apiService.isAuthenticated()) {
+            window.location.href = 'login.html';
+        }
+
+        // Load user profile
+        async function loadProfile() {
+            try {
+                const profile = await apiService.auth.getProfile();
+                document.getElementById('userEmail').textContent = `Email: ${profile.email}`;
+                document.getElementById('relationshipType').textContent = 
+                    `Relationship: ${profile.relationshipType}`;
+            } catch (error) {
+                console.error('Failed to load profile:', error);
+            }
+        }
+
+        // Load all memories
+        async function loadMemories() {
+            try {
+                const memories = await apiService.memories.getAll();
+                const container = document.getElementById('memoriesContainer');
+                container.innerHTML = '';
+                
+                memories.forEach(memory => {
+                    const card = document.createElement('div');
+                    card.className = 'memory-card';
+                    card.innerHTML = `
+                        <h3>${memory.title}</h3>
+                        <p>${memory.description}</p>
+                        <p>Emotion: ${memory.emotion}</p>
+                        <p>Date: ${new Date(memory.date).toLocaleDateString()}</p>
+                        ${memory.imageData ? '<img src="' + memory.imageData + '" alt="Memory">' : ''}
+                        <button onclick="deleteMemory('${memory._id}')">Delete</button>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Failed to load memories:', error);
+            }
+        }
+
+        // Load all sticky notes
+        async function loadNotes() {
+            try {
+                const notes = await apiService.stickyNotes.getAll();
+                const container = document.getElementById('notesContainer');
+                container.innerHTML = '';
+                
+                notes.forEach(note => {
+                    const card = document.createElement('div');
+                    card.className = 'note-card';
+                    card.style.backgroundColor = note.color;
+                    card.innerHTML = `
+                        <p>${note.content}</p>
+                        <p>Mood: ${note.mood}</p>
+                        <button onclick="deleteNote('${note._id}')">Delete</button>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Failed to load notes:', error);
+            }
+        }
+
+        // Delete memory
+        async function deleteMemory(id) {
+            if (confirm('Delete this memory?')) {
+                try {
+                    await apiService.memories.delete(id);
+                    loadMemories();
+                } catch (error) {
+                    alert('Failed to delete: ' + error.message);
+                }
+            }
+        }
+
+        // Delete note
+        async function deleteNote(id) {
+            if (confirm('Delete this note?')) {
+                try {
+                    await apiService.stickyNotes.delete(id);
+                    loadNotes();
+                } catch (error) {
+                    alert('Failed to delete: ' + error.message);
+                }
+            }
+        }
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            apiService.auth.logout();
+        });
+
+        // Load data on page load
+        loadProfile();
+        loadMemories();
+        loadNotes();
+    </script>
+</body>
+</html>
+
+<!-- ===================================== -->
+<!-- Key Integration Steps for ALL Pages: -->
+<!-- ===================================== -->
+
+<!-- 1. Add this script tag at the top of HTML -->
+<script src="api-service.js"></script>
+
+<!-- 2. For protected pages, add this check -->
+<script>
+    if (!apiService.isAuthenticated()) {
+        window.location.href = 'login.html';
+    }
+</script>
+
+<!-- 3. Use apiService for all data operations: -->
+
+<!-- Create Sticky Note Example -->
+<script>
+    async function createNote() {
+        const moodOptions = ['angry', 'sad', 'funny', 'happy', 'love', 'sweet'];
+        const mood = moodOptions[Math.floor(Math.random() * moodOptions.length)];
+        
+        await apiService.stickyNotes.create({
+            content: document.getElementById('noteContent').value,
+            mood: mood
+        });
+        
+        document.getElementById('noteContent').value = '';
+        loadNotes(); // Refresh display
+    }
+</script>
+
+<!-- Create Memory Example -->
+<script>
+    async function createMemory(title, description, emotion, imageBase64 = null) {
+        await apiService.memories.create({
+            title,
+            description,
+            emotion,
+            imageData: imageBase64,
+            date: new Date()
+        });
+        
+        loadMemories(); // Refresh display
+    }
+</script>
+
+<!-- Create Trip Example -->
+<script>
+    async function createTrip(destination, duration, startDate, activities = []) {
+        // Duration must be: 3, 5, 7, 10, or 14
+        await apiService.trips.create({
+            destination,
+            duration,
+            startDate,
+            activities // Array of {day, title, description, time}
+        });
+    }
+</script>
+
+<!-- Create Love Letter Example -->
+<script>
+    async function createLetter(title, content, occasion, scheduledDate, recipientId) {
+        // Occasion: anniversary, birthday, valentine, just-because, apology, confession
+        await apiService.letters.create({
+            title,
+            content,
+            occasion,
+            scheduledDate,
+            recipientId
+        });
+    }
+</script>
+
+<!-- Create Check-In Example -->
+<script>
+    async function createCheckIn(emotionalState, thoughts, gratitude) {
+        // emotionalState: {love: 0-100, joy: 0-100, trust: 0-100, growth: 0-100}
+        await apiService.checkIns.create({
+            emotionalState,
+            thoughts,
+            gratitude,
+            mood: 'happy' // optional
+        });
+    }
+</script>
+
+<!-- Create Goal Example -->
+<script>
+    async function createGoal(title, description, category, deadline) {
+        // Category: relationship, personal, couple, family
+        await apiService.goals.create({
+            title,
+            description,
+            category,
+            deadline
+        });
+    }
+</script>
+
+<!-- Create Wellbeing Record Example -->
+<script>
+    async function trackWellbeing(emotional, connection, joy, balance) {
+        // All values: 0-100
+        await apiService.wellbeing.create({
+            emotional,
+            connection,
+            joy,
+            balance,
+            notes: 'Optional notes'
+        });
+    }
+</script>
+
+<!-- Get Wellbeing History Example -->
+<script>
+    async function getWellbeingHistory(startDate, endDate) {
+        // Dates: YYYY-MM-DD format
+        const history = await apiService.wellbeing.getRange(startDate, endDate);
+        console.log('Wellbeing History:', history);
+    }
+</script>
+
+<!-- CONVERSION CHECKLIST FOR ALL PAGES -->
+<!--
+✅ login.html - Convert login form to use apiService.auth.login()
+✅ signup.html - Convert signup form to use apiService.auth.register()
+✅ dashboard.html - Load user data, memories, notes from API
+✅ memories.html - Load/create/update memories from API
+✅ sticky.html - Load/create/update sticky notes from API
+✅ letter.html - Load/create/send love letters from API
+✅ trip.html - Load/create/plan trips from API
+✅ checkIn.html - Create/view check-ins from API
+✅ goals.html - Load/create/complete goals from API
+✅ wellbeing.html - Load/create wellbeing records from API
+✅ Remove all localStorage code and replace with API calls
+✅ Add Authorization token handling (already in apiService)
+✅ Add logout functionality (apiService.auth.logout())
+-->

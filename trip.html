@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trip Planner - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary: #ff4b7d;
+            --primary-light: #ff6b9d;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #fff5f7 100%);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            padding: 2rem;
+            color: white;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(255, 75, 125, 0.2);
+        }
+
+        .page-header h1 {
+            color: white;
+            font-size: 2.2em;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        .feature-description {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            border-left: 4px solid white;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .page-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 1.5rem 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 {
+            font-size: 1.4em;
+            color: #2d3436;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 0.7rem;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #ffe0e6;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 75, 125, 0.1);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .button-group button {
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .button-group button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 75, 125, 0.2);
+        }
+
+        .itinerary-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .day-card {
+            background: linear-gradient(135deg, rgba(255, 107, 157, 0.08), rgba(255, 75, 125, 0.05));
+            border-radius: 14px;
+            padding: 1.5rem;
+            border: 2px solid #ffe0e6;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .day-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(255, 75, 125, 0.15);
+            border-color: var(--primary);
+        }
+
+        .day-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ffe0e6;
+        }
+
+        .day-number {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.3em;
+        }
+
+        .day-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #2d3436;
+        }
+
+        .activity-item {
+            background: white;
+            padding: 0.8rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .activity-description {
+            color: #2d3436;
+            margin-top: 0.3rem;
+        }
+
+        .trip-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, rgba(255, 75, 125, 0.1), rgba(255, 107, 157, 0.05));
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #ffe0e6;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #636e72;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .back-button {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-button button {
+            background: linear-gradient(135deg, #999, #bbb);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .itinerary-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <h1>✈️ Trip Planner</h1>
+    <p>Plan an unforgettable journey together</p>
+    <div class="feature-description">
+        🗺️ <strong>What this is for:</strong> Design your perfect romantic getaway with detailed daily itineraries. From sunrise hikes to candlelit dinners, plan every moment of your trip together. Create memories that last a lifetime!
+    </div>
+</div>
+
+<div class="page-content">
+    <div class="card">
+        <h2>🧳 Plan Your Trip</h2>
+
+        <div class="form-group">
+            <label for="destination">📍 Destination</label>
+            <input type="text" id="destination" placeholder="Where do you want to go? (e.g., Paris, Bali, Tokyo)">
+        </div>
+
+        <div class="form-group">
+            <label for="days">📅 Trip Duration</label>
+            <select id="days">
+                <option value="">Select days...</option>
+                <option value="3">3 Days</option>
+                <option value="5">5 Days</option>
+                <option value="7">7 Days (1 Week)</option>
+                <option value="10">10 Days</option>
+                <option value="14">14 Days (2 Weeks)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="budget">💰 Budget per person (optional)</label>
+            <input type="text" id="budget" placeholder="E.g., $1000 or $50/day">
+        </div>
+
+        <div class="form-group">
+            <label for="interests">❤️ Trip Style (optional)</label>
+            <input type="text" id="interests" placeholder="E.g., Adventure, Relaxation, Culture, Food">
+        </div>
+
+        <div class="button-group">
+            <button onclick="generatePlan()">✨ Generate Plan</button>
+            <button onclick="clearForm()" style="background: linear-gradient(135deg, #999, #bbb);">Clear</button>
+        </div>
+    </div>
+
+    <div id="statsContainer"></div>
+
+    <div class="card">
+        <h2 id="itineraryTitle" style="display:none;">📋 Your Trip Itinerary</h2>
+        <div id="itinerary"></div>
+    </div>
+
+    <div class="back-button">
+        <button onclick="window.location.href='dashboard.html'">⬅ Back to Dashboard</button>
+    </div>
+</div>
+
+<script>
+    const tripPlans = {
+        3: [
+            { time: "🌅 Day 1", activity: "Arrival & Check-in" },
+            { time: "☀️ Day 2", activity: "Explore & Local Cuisine" },
+            { time: "🌙 Day 3", activity: "Romantic Sunset Dinner" }
+        ],
+        5: [
+            { time: "🌅 Day 1", activity: "Arrival & Orientation" },
+            { time: "🏔️ Day 2", activity: "Hike + Lunch + Spa" },
+            { time: "🎭 Day 3", activity: "Cultural Tour + Show" },
+            { time: "🏖️ Day 4", activity: "Beach + Water Sports" },
+            { time: "🚀 Day 5", activity: "Shopping + Departure" }
+        ],
+        7: [
+            { time: "🌅 Day 1", activity: "Arrival & Check-in" },
+            { time: "🏔️ Day 2", activity: "Sunrise Hike & Museum" },
+            { time: "🎨 Day 3", activity: "Art Gallery & Cooking" },
+            { time: "🌴 Day 4", activity: "Beach & Snorkeling" },
+            { time: "🏛️ Day 5", activity: "Historical Sites Tour" },
+            { time: "🎪 Day 6", activity: "Adventure & Spa" },
+            { time: "✈️ Day 7", activity: "Leisure & Departure" }
+        ],
+        10: [
+            { time: "🌅 Day 1", activity: "Arrival & Explore" },
+            { time: "🏔️ Day 2", activity: "Mountain Trek" },
+            { time: "🌊 Day 3", activity: "Island Boat Tour" },
+            { time: "🎭 Day 4", activity: "Performance & Spa" },
+            { time: "🏞️ Day 5", activity: "Safari & Photos" },
+            { time: "🎨 Day 6", activity: "Art Workshop" },
+            { time: "🍽️ Day 7", activity: "Food Tour & Class" },
+            { time: "🧘 Day 8", activity: "Yoga & Meditation" },
+            { time: "🎪 Day 9", activity: "Adventure Sports" },
+            { time: "✈️ Day 10", activity: "Relaxation & Departure" }
+        ],
+        14: [
+            { time: "🌅 Day 1", activity: "Arrival & Settle In" },
+            { time: "🏔️ Day 2", activity: "Sunrise Trek & Culture" },
+            { time: "🌊 Day 3", activity: "Beach & Sunset Cruise" },
+            { time: "🎭 Day 4", activity: "Theater & Fine Dining" },
+            { time: "🏞️ Day 5", activity: "Nature & Bird Watch" },
+            { time: "🎨 Day 6", activity: "Gallery & Market" },
+            { time: "🍽️ Day 7", activity: "Street Food & Rooftop" },
+            { time: "🧘 Day 8", activity: "Spa & Wellness" },
+            { time: "🎪 Day 9", activity: "Zip-lining & Climbing" },
+            { time: "🚴 Day 10", activity: "Bike Tour & Village" },
+            { time: "🏛️ Day 11", activity: "Museum & History" },
+            { time: "🌴 Day 12", activity: "Island Hopping" },
+            { time: "💆 Day 13", activity: "Massage & Quiet Dinner" },
+            { time: "✈️ Day 14", activity: "Souvenirs & Departure" }
+        ]
+    };
+
+    function generatePlan() {
+        let destination = document.getElementById("destination").value;
+        let days = document.getElementById("days").value;
+
+        if (!destination || !days) {
+            alert("Please fill destination and duration 💖");
+            return;
+        }
+
+        let activities = tripPlans[days];
+        let statsHTML = `<div class="trip-stats">
+            <div class="stat-item"><div class="stat-number">${days}</div><div class="stat-label">Days</div></div>
+            <div class="stat-item"><div class="stat-number">${destination.split(',')[0]}</div><div class="stat-label">Destination</div></div>
+        </div>`;
+
+        document.getElementById("statsContainer").innerHTML = statsHTML;
+
+        let html = `<div class="itinerary-container">`;
+        activities.forEach((item, index) => {
+            html += `<div class="day-card">
+                <div class="day-header">
+                    <div class="day-number">${index + 1}</div>
+                    <div class="day-title">${item.time}</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-description">💝 ${item.activity}</div>
+                </div>
+            </div>`;
+        });
+        html += `</div>`;
+
+        document.getElementById("itineraryTitle").style.display = "block";
+        document.getElementById("itinerary").innerHTML = html;
+
+        showNotification(`✈️ Trip planned! Get ready! 💕`);
+    }
+
+    function clearForm() {
+        document.getElementById("destination").value = "";
+        document.getElementById("days").value = "";
+        document.getElementById("budget").value = "";
+        document.getElementById("interests").value = "";
+        document.getElementById("statsContainer").innerHTML = "";
+        document.getElementById("itinerary").innerHTML = "";
+        document.getElementById("itineraryTitle").style.display = "none";
+    }
+
+    function showNotification(msg) {
+        const notif = document.createElement("div");
+        notif.style.cssText = `position: fixed; top: 20px; right: 20px; background: linear-gradient(135deg, #ff4b7d, #ff6b9d); color: white; padding: 1rem 1.5rem; border-radius: 10px; box-shadow: 0 10px 25px rgba(255, 75, 125, 0.3); z-index: 10000; font-weight: 600;`;
+        notif.textContent = msg;
+        document.body.appendChild(notif);
+        setTimeout(() => notif.remove(), 3000);
+    }
+
+    window.onload = function() {
+        if (!localStorage.getItem("currentUser")) window.location.href = "login.html";
+    }
+</script>
+
+</body>
+</html>

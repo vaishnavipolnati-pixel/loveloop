@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 50%, #ffd4dc 100%);
+        }
+
+        .container {
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe4e1 100%);
+            border: 2px solid #ffb6c1;
+        }
+
+        .signup-container {
+            max-width: 480px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            color: #e31b44;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid #ffb6c1;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: white;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #e31b44;
+            box-shadow: 0 0 0 3px rgba(227, 27, 68, 0.1);
+        }
+        .form-group select {
+            cursor: pointer;
+        }
+        .step-indicator {
+            background: linear-gradient(135deg, #ffe4e1, #fff0f5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #e31b44;
+        }
+        .step-indicator p {
+            margin: 0;
+            color: #555;
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+        .form-hint {
+            font-size: 0.85em;
+            color: #8b7d88;
+            margin-top: 5px;
+        }
+        .login-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #ffb6c1;
+        }
+        .login-link p {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .login-link a {
+            color: #e31b44;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+            color: #ff4b7d;
+        }
+
+        .container h1 {
+            color: #e31b44;
+        }
+
+        .container button {
+            background: linear-gradient(135deg, #e31b44, #ff4b7d);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container signup-container">
+    <h1>💕 Start Your Bond Journey 💕</h1>
+    <p style="color: #636e72;">Create your account and begin strengthening your most important relationships</p>
+
+    <div class="step-indicator">
+        <p>✨ <strong>Easy 5-minute setup</strong> - Tell us about your relationship and get started</p>
+    </div>
+
+    <div class="form-group">
+        <label for="relationshipType">💕 What type of relationship do you want to strengthen?</label>
+        <select id="relationshipType" class="input-field">
+            <option value="">-- Select your relationship --</option>
+            <option value="romantic">💕 Romantic Partner</option>
+            <option value="sibling">👯 Sibling</option>
+            <option value="parent-child">👨‍👩‍👦 Parent-Child</option>
+            <option value="family">👨‍👩‍👧 Family Member</option>
+            <option value="friendship">🤝 Best Friend</option>
+        </select>
+        <p class="form-hint">This helps us personalize your experience</p>
+    </div>
+
+    <div class="form-group">
+        <label for="name">👤 Your Name</label>
+        <input type="text" id="name" class="input-field" placeholder="e.g., Sarah" autocomplete="name">
+    </div>
+
+    <div class="form-group">
+        <label for="bondPersonName">💖 Their Name (who you're bonding with)</label>
+        <input type="text" id="bondPersonName" class="input-field" placeholder="e.g., John (your spouse, sibling, parent, etc.)">
+        <p class="form-hint">This is the person you want to strengthen your connection with</p>
+    </div>
+
+    <div class="form-group">
+        <label for="email">📧 Email Address</label>
+        <input type="email" id="email" class="input-field" placeholder="your@email.com" autocomplete="email">
+        <p class="form-hint">We'll use this to keep your account secure</p>
+    </div>
+
+    <div class="form-group">
+        <label for="password">🔐 Create a Password</label>
+        <input type="password" id="password" class="input-field" placeholder="Min. 4 characters" autocomplete="new-password">
+    </div>
+
+    <div class="form-group">
+        <label for="confirmPassword">🔐 Confirm Password</label>
+        <input type="password" id="confirmPassword" class="input-field" placeholder="Re-enter your password" autocomplete="new-password">
+    </div>
+
+    <button onclick="signup()" style="width: 100%; padding: 14px; font-size: 16px;">❤️ Create My Account</button>
+
+    <div class="login-link">
+        <p>Already have an account?</p>
+        <a href="login.html">Log in instead →</a>
+    </div>
+</div>
+
+<script>
+    function signup() {
+        let name = document.getElementById("name").value;
+        let email = document.getElementById("email").value;
+        let bondPersonName = document.getElementById("bondPersonName").value;
+        let relationshipType = document.getElementById("relationshipType").value;
+        let password = document.getElementById("password").value;
+        let confirm = document.getElementById("confirmPassword").value;
+
+        if (!name || !email || !bondPersonName || !password || !confirm) {
+            alert("Please fill all required fields 💖");
+            return;
+        }
+
+        if (password !== confirm) {
+            alert("Passwords don't match ❌");
+            return;
+        }
+
+        if (password.length < 4) {
+            alert("Password must be at least 4 characters ❌");
+            return;
+        }
+
+        // Get existing users
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        
+        if (users[email]) {
+            alert("Email already registered ❌");
+            return;
+        }
+
+        // Register new user
+        users[email] = {
+            name: name,
+            bondPersonName: bondPersonName,
+            relationshipType: relationshipType,
+            password: password,
+            joinDate: new Date().toISOString(),
+            moods: [],
+            goals: [],
+            memories: [],
+            checkIns: [],
+            letters: [],
+            stickyNotes: []
+        };
+
+        localStorage.setItem("users", JSON.stringify(users));
+        localStorage.setItem("currentUser", email);
+        
+        alert(`Account created successfully! 🎉 Let's strengthen your ${relationshipType} bond!`);
+        window.location.href = "dashboard.html";
+    }
+
+    // Check if already logged in
+    window.onload = function() {
+        if (localStorage.getItem("currentUser")) {
+            window.location.href = "dashboard.html";
+        }
+    }
+</script>
+
+</body>
+</html>

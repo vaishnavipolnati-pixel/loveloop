@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoveLoop - Strengthen Every Bond</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary: #ff4b7d;
+            --primary-light: #ff6b9d;
+            --accent: #ffecd2;
+            --text-dark: #2d3436;
+            --text-light: #636e72;
+            --success: #00b894;
+            --bg-light: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8f9fa;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Animated Floating Elements */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.5;
+            animation: float-up 15s infinite ease-in;
+        }
+
+        @keyframes float-up {
+            0% {
+                opacity: 0.5;
+                transform: translateY(0) translateX(0);
+            }
+            50% {
+                opacity: 0.8;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) translateX(100px);
+            }
+        }
+
+        /* Navigation Bar */
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 3rem;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-bar h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: color 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+            background: rgba(255, 75, 125, 0.1);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 50%, #ffecd2 100%);
+            padding: 6rem 2rem;
+            text-align: center;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-section h1 {
+            font-size: 3em;
+            color: white;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero-section p {
+            font-size: 1.3em;
+            color: white;
+            margin-bottom: 30px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .stat-bar {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.95em;
+            opacity: 0.95;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .cta-buttons button {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 25px;
+            background: white;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .cta-buttons button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Relationship Types Section */
+        .relationship-types-section {
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, #fff5f7 0%, #ffffff 100%);
+            text-align: center;
+        }
+
+        .relationship-types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .relationship-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            border: 2px solid #ffe0e6;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+        }
+
+        .relationship-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 25px rgba(255, 75, 125, 0.15);
+        }
+
+        .relationship-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .relationship-card h3 {
+            font-size: 1.3em;
+            color: var(--text-dark);
+            margin: 1rem 0;
+            font-weight: 700;
+        }
+
+        .relationship-card p {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 4rem 2rem;
+            background: white;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 2.5em;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 2px;
+        }
+
+        .section-subtitle {
+            font-size: 1.2em;
+            color: var(--text-light);
+            margin-bottom: 3rem;
+            margin-top: 2rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            border: 2px solid #ffe0e6;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(255, 75, 125, 0.15);
+            border-color: var(--primary);
+        }
+
+        .feature-emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5em;
+            margin: 1rem 0;
+            color: var(--primary);
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        /* Why Section */
+        .why-section {
+            padding: 4rem 2rem;
+            background: #fff5f7;
+        }
+
+        .benefit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .benefit-item {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .benefit-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .benefit-item .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .benefit-item h4 {
+            color: var(--primary);
+            font-size: 1.3em;
+            margin-bottom: 0.5rem;
+        }
+
+        .benefit-item p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        /* CTA Bar */
+        .cta-bar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 3rem 2rem;
+            text-align: center;
+            color: white;
+        }
+
+        .cta-bar h2 {
+            font-size: 2.2em;
+            margin-bottom: 1rem;
+        }
+
+        .cta-bar p {
+            font-size: 1.1em;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+
+        .cta-bar button {
+            background: white;
+            color: var(--primary);
+            padding: 1rem 2.5rem;
+            font-size: 1.1em;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cta-bar button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Footer */
+        .footer {
+            background: #2d3436;
+            padding: 3rem 2rem;
+            text-align: center;
+            color: #bdc3c7;
+        }
+
+        .footer p {
+            margin: 0.5rem 0;
+        }
+
+        .footer strong {
+            color: white;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin: 1.5rem 0;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-bar {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .hero-section h1 {
+                font-size: 2.2em;
+            }
+
+            .hero-section p {
+                font-size: 1.1em;
+            }
+
+            .section-title {
+                font-size: 2em;
+            }
+
+            .nav-links {
+                gap: 0.5rem;
+            }
+
+            .nav-links a {
+                font-size: 0.8rem;
+                padding: 0.5rem 1rem;
+            }
+
+            .stat-bar {
+                gap: 1.5rem;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .cta-buttons button {
+                width: 100%;
+            }
+
+            .footer-links {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <!-- Navigation -->
+    <div class="nav-bar">
+        <h1>💖 LoveLoop</h1>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#why">Why Us</a>
+            <a href="login.html">Login</a>
+            <a href="signup.html">Sign Up</a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div>
+            <h1>Strengthen Every Bond</h1>
+            <p>Connect with romantic partners, siblings, family, and friends through meaningful conversations, shared memories, and emotional growth</p>
+            
+            <div class="stat-bar">
+                <div class="stat-item">
+                    <div class="stat-number">10K+</div>
+                    <div class="stat-label">Happy Users</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">50K+</div>
+                    <div class="stat-label">Connections Made</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Private & Secure</div>
+                </div>
+            </div>
+
+            <div class="cta-buttons">
+                <button onclick="window.location.href='login.html'">📱 Login Now</button>
+                <button onclick="window.location.href='signup.html'">🚀 Get Started Free</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Relationship Types Section -->
+    <div class="relationship-types-section">
+        <h2 class="section-title">💝 Built For All Relationships</h2>
+        <p class="section-subtitle">Connect with the people who matter most</p>
+        
+        <div class="relationship-types-grid">
+            <div class="relationship-card">
+                <div class="relationship-icon">👨‍👩‍👧‍👦</div>
+                <h3>Family</h3>
+                <p>Strengthen family bonds with up to 4 members on one account. Plan group activities and celebrate special moments together</p>
+            </div>
+            
+            <div class="relationship-card">
+                <div class="relationship-icon">👯</div>
+                <h3>Best Friends</h3>
+                <p>Share one account with your best friend. Keep close with meaningful check-ins and shared adventures</p>
+            </div>
+            
+            <div class="relationship-card">
+                <div class="relationship-icon">👬</div>
+                <h3>Siblings</h3>
+                <p>Share one account with your sibling. Reconnect and strengthen your bond across any distance</p>
+            </div>
+            
+            <div class="relationship-card">
+                <div class="relationship-icon">�</div>
+                <h3>Romantic Partner</h3>
+                <p>Share one account with your partner. Deepen intimacy and nurture your love together</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="features-section" id="features">
+        <h2 class="section-title">✨ Powerful Features</h2>
+        <p class="section-subtitle">Everything you need to nurture your relationships</p>
+        
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-emoji">💭</div>
+                <h3>Smart Conversations</h3>
+                <p>Get AI-powered conversation starters tailored to your relationship type and personality</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-emoji">📸</div>
+                <h3>Memory Vault</h3>
+                <p>Capture and organize your precious moments with photos, dates, and personal stories</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-emoji">💪</div>
+                <h3>Emotion Tracking</h3>
+                <p>Visualize emotional patterns and connection quality over time with interactive charts</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-emoji">🎯</div>
+                <h3>Shared Goals</h3>
+                <p>Set relationship milestones together and celebrate your progress as a team</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-emoji">📵</div>
+                <h3>Focus Time</h3>
+                <p>Dedicated quality time mode to disconnect from distractions and connect deeply</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-emoji">💬</div>
+                <h3>Check-Ins</h3>
+                <p>Daily meaningful questions to keep you connected and aware of each other's feelings</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Why Choose Section -->
+    <div class="why-section" id="why">
+        <h2 class="section-title">❤️ Why LoveLoop?</h2>
+        <p class="section-subtitle">Designed for modern relationships, powered by science</p>
+        
+        <div class="benefit-grid">
+            <div class="benefit-item">
+                <div class="icon">🔐</div>
+                <h4>100% Private</h4>
+                <p>Your relationship data stays between you and your partner</p>
+            </div>
+            
+            <div class="benefit-item">
+                <div class="icon">🎨</div>
+                <h4>Beautiful Design</h4>
+                <p>Intuitive and gorgeous interface that's delightful to use</p>
+            </div>
+            
+            <div class="benefit-item">
+                <div class="icon">🚀</div>
+                <h4>Lightning Fast</h4>
+                <p>Instant sync across devices with zero lag</p>
+            </div>
+            
+            <div class="benefit-item">
+                <div class="icon">📊</div>
+                <h4>Insights & Analytics</h4>
+                <p>Understand your relationship patterns and grow together</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="cta-bar">
+        <h2>Ready to Strengthen Your Bonds?</h2>
+        <p>Join thousands of couples and families building deeper connections</p>
+        <button onclick="window.location.href='signup.html'">Start Free Today 🎉</button>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p><strong>LoveLoop</strong> — The app that brings hearts together</p>
+        <div class="footer-links">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Contact Us</a>
+            <a href="#">Blog</a>
+        </div>
+        <p>💖 Built with love for meaningful relationships</p>
+        <p style="font-size: 0.9em; margin-top: 2rem; opacity: 0.7;">© 2026 LoveLoop. All rights reserved.</p>
+    </div>
+
+    <script>
+        // Floating hearts animation
+        function createFloatingHearts() {
+            const container = document.getElementById('floatingHearts');
+            const hearts = ['💖', '💕', '💝', '💗'];
+            
+            for (let i = 0; i < 8; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.top = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 20 + 's';
+                heart.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(heart);
+            }
+        }
+
+        createFloatingHearts();
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+

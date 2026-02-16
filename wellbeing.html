@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relationship Well-Being - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary: #ff4b7d;
+            --primary-light: #ff6b9d;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #fff5f7 100%);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            padding: 2rem;
+            color: white;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(255, 75, 125, 0.2);
+        }
+
+        .page-header h1 {
+            color: white;
+            font-size: 2.2em;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        .page-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1.5rem 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 {
+            font-size: 1.4em;
+            color: #2d3436;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 0.7rem;
+            font-size: 0.95em;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ffe0e6;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 75, 125, 0.1);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .button-group button {
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .button-group button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 75, 125, 0.2);
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, rgba(255, 75, 125, 0.1), rgba(255, 107, 157, 0.05));
+            padding: 2rem;
+            border-radius: 16px;
+            margin-top: 1.5rem;
+            text-align: center;
+            border-left: 5px solid var(--primary);
+        }
+
+        .score-number {
+            font-size: 3.5em;
+            color: var(--primary);
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 1.1em;
+            color: #636e72;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        .score-status {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.5rem 1.5rem;
+            background: white;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        .chart-container {
+            margin: 2rem 0;
+        }
+
+        .metric-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        .metric-icon {
+            font-size: 2em;
+            min-width: 50px;
+        }
+
+        .metric-info {
+            flex: 1;
+        }
+
+        .metric-label {
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-bar {
+            height: 12px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .metric-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 10px;
+            transition: width 0.6s ease;
+            box-shadow: 0 0 10px rgba(255, 75, 125, 0.3);
+        }
+
+        .metric-value {
+            font-size: 0.9em;
+            color: #636e72;
+            margin-top: 0.3rem;
+        }
+
+        .relationship-wheel {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .wheel-item {
+            text-align: center;
+            padding: 1.5rem;
+            background: #f9f9f9;
+            border-radius: 12px;
+            border: 2px solid #ffe0e6;
+        }
+
+        .wheel-emoji {
+            font-size: 3em;
+            margin-bottom: 0.5rem;
+        }
+
+        .wheel-label {
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 0.5rem;
+        }
+
+        .wheel-value {
+            font-size: 2em;
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .back-button {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-button button {
+            background: linear-gradient(135deg, #999, #bbb);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 1.8em;
+            }
+
+            .relationship-wheel {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <h1>💞 Relationship Well-Being</h1>
+    <p>Track your connection health and emotional balance</p>
+</div>
+
+<div class="page-content">
+    <!-- Input Card -->
+    <div class="card">
+        <h2>📊 Today's Connection Metrics</h2>
+
+        <div class="input-group">
+            <label for="screenFreeTime">⏰ Screen-Free Quality Time (minutes)</label>
+            <input type="number" id="screenFreeTime" placeholder="e.g., 60" min="0" max="1440">
+        </div>
+
+        <div class="input-group">
+            <label for="talkMinutes">💬 Meaningful Conversations (minutes)</label>
+            <input type="number" id="talkMinutes" placeholder="e.g., 30" min="0" max="1440">
+        </div>
+
+        <div class="input-group">
+            <label for="scrollHours">📱 Device Usage (hours)</label>
+            <input type="number" id="scrollHours" placeholder="e.g., 3.5" min="0" max="24" step="0.5">
+        </div>
+
+        <div class="input-group">
+            <label for="affection">🤗 Physical Affection (times)</label>
+            <input type="number" id="affection" placeholder="e.g., 5" min="0" max="100">
+        </div>
+
+        <div class="input-group">
+            <label for="laughter">😄 Moments of Shared Laughter (times)</label>
+            <input type="number" id="laughter" placeholder="e.g., 3" min="0" max="100">
+        </div>
+
+        <div class="button-group">
+            <button onclick="calculateScore()">Calculate Score 🎯</button>
+            <button onclick="clearInputs()">Clear</button>
+        </div>
+
+        <div id="resultBox"></div>
+    </div>
+
+    <!-- Relationship Wheel -->
+    <div class="card">
+        <h2>💎 Your Relationship Dimensions</h2>
+        <div class="relationship-wheel">
+            <div class="wheel-item">
+                <div class="wheel-emoji">💕</div>
+                <div class="wheel-label">Emotional</div>
+                <div class="wheel-value" id="emotionalScore">--</div>
+            </div>
+            <div class="wheel-item">
+                <div class="wheel-emoji">🤝</div>
+                <div class="wheel-label">Connection</div>
+                <div class="wheel-value" id="connectionScore">--</div>
+            </div>
+            <div class="wheel-item">
+                <div class="wheel-emoji">😊</div>
+                <div class="wheel-label">Joy</div>
+                <div class="wheel-value" id="joyScore">--</div>
+            </div>
+            <div class="wheel-item">
+                <div class="wheel-emoji">⚖️</div>
+                <div class="wheel-label">Balance</div>
+                <div class="wheel-value" id="balanceScore">--</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Score History -->
+    <div class="card">
+        <h2>📈 Well-Being Score History</h2>
+        <div id="history"></div>
+    </div>
+
+    <div class="back-button">
+        <button onclick="window.location.href='dashboard.html'">⬅ Back to Dashboard</button>
+    </div>
+</div>
+
+<script>
+    function calculateScore() {
+        let screenFreeTime = parseInt(document.getElementById("screenFreeTime").value) || 0;
+        let talkMinutes = parseInt(document.getElementById("talkMinutes").value) || 0;
+        let scrollHours = parseInt(document.getElementById("scrollHours").value) || 0;
+        let affection = parseInt(document.getElementById("affection").value) || 0;
+        let laughter = parseInt(document.getElementById("laughter").value) || 0;
+
+        if (screenFreeTime === 0 && talkMinutes === 0 && scrollHours === 0) {
+            alert("Please fill in at least some values 💖");
+            return;
+        }
+
+        // Advanced scoring algorithm
+        let score = 0;
+        
+        // Screen-free time: max 30 points (1 min = 0.1 points)
+        score += Math.min(screenFreeTime / 3, 30);
+        
+        // Meaningful conversation: max 35 points (1 min = 1.17 points)
+        score += Math.min(talkMinutes / 2, 35);
+        
+        // Device usage penalty: -20 points per hour
+        score -= Math.min(scrollHours * 20, 50);
+        
+        // Physical affection: max 15 points (each action = 3 points)
+        score += Math.min(affection * 3, 15);
+        
+        // Laughter: max 10 points (each moment = 2 points)
+        score += Math.min(laughter * 2, 10);
+        
+        // Cap score at 100
+        score = Math.min(Math.max(score, 0), 100);
+
+        // Calculate individual dimensions
+        let emotionalScore = Math.min((talkMinutes / 2) + Math.min(affection * 1.5, 10), 100);
+        let connectionScore = Math.min((screenFreeTime / 2) + Math.min(laughter * 3, 20), 100);
+        let joyScore = Math.min((laughter * 5) + Math.min(affection, 30), 100);
+        let balanceScore = Math.min((screenFreeTime / 2) - (scrollHours * 5) + 50, 100);
+        balanceScore = Math.max(balanceScore, 0);
+
+        // Update wheel display
+        document.getElementById("emotionalScore").innerText = Math.round(emotionalScore) + "%";
+        document.getElementById("connectionScore").innerText = Math.round(connectionScore) + "%";
+        document.getElementById("joyScore").innerText = Math.round(joyScore) + "%";
+        document.getElementById("balanceScore").innerText = Math.round(balanceScore) + "%";
+
+        // Save to history
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+
+        if (!userData.wellbeingScores) userData.wellbeingScores = [];
+
+        userData.wellbeingScores.push({
+            date: new Date().toLocaleDateString(),
+            score: Math.round(score),
+            screenFreeTime: screenFreeTime,
+            talkMinutes: talkMinutes,
+            scrollHours: scrollHours,
+            affection: affection,
+            laughter: laughter,
+            emotional: Math.round(emotionalScore),
+            connection: Math.round(connectionScore),
+            joy: Math.round(joyScore),
+            balance: Math.round(balanceScore)
+        });
+
+        users[currentUser] = userData;
+        localStorage.setItem("users", JSON.stringify(users));
+
+        // Display result with modern styling
+        let resultHTML = `<div class="score-display">
+            <div class="score-number">${Math.round(score)}</div>
+            <div class="score-label">Overall Well-Being Score</div>`;
+
+        if (score >= 80) {
+            resultHTML += `<div class="score-status">🌟 Excellent Connection</div>
+                <p style="margin-top: 1rem; color: #636e72;">Your relationship is thriving! You're maintaining perfect balance between screens and quality time. Keep it up! 💕</p>`;
+        } else if (score >= 60) {
+            resultHTML += `<div class="score-status">💛 Healthy Balance</div>
+                <p style="margin-top: 1rem; color: #636e72;">Good foundation! Try to increase conversation time or reduce screen time slightly. 📱→💬</p>`;
+        } else if (score >= 40) {
+            resultHTML += `<div class="score-status">⚠️ Room to Grow</div>
+                <p style="margin-top: 1rem; color: #636e72;">Schedule more screen-free time together and have deeper conversations. 🤝</p>`;
+        } else {
+            resultHTML += `<div class="score-status">❌ Needs Attention</div>
+                <p style="margin-top: 1rem; color: #636e72;">Screen time is high. Challenge: Have a phone-free dinner or date! 📵</p>`;
+        }
+
+        resultHTML += `<div class="chart-container" style="margin-top: 2rem; text-align: left;">
+            <div style="font-weight: 600; color: #2d3436; margin-bottom: 1rem;">Today's Metrics Breakdown:</div>
+            
+            <div class="metric-row">
+                <div class="metric-icon">⏰</div>
+                <div class="metric-info">
+                    <div class="metric-label">Screen-Free Quality Time</div>
+                    <div class="metric-bar">
+                        <div class="metric-fill" style="width: ${Math.min(screenFreeTime / 2, 100)}%;"></div>
+                    </div>
+                    <div class="metric-value">${screenFreeTime} minutes</div>
+                </div>
+            </div>
+
+            <div class="metric-row">
+                <div class="metric-icon">💬</div>
+                <div class="metric-info">
+                    <div class="metric-label">Meaningful Conversations</div>
+                    <div class="metric-bar">
+                        <div class="metric-fill" style="width: ${Math.min(talkMinutes / 1.5, 100)}%;"></div>
+                    </div>
+                    <div class="metric-value">${talkMinutes} minutes</div>
+                </div>
+            </div>
+
+            <div class="metric-row">
+                <div class="metric-icon">📱</div>
+                <div class="metric-info">
+                    <div class="metric-label">Device Usage</div>
+                    <div class="metric-bar">
+                        <div class="metric-fill" style="width: ${Math.min(scrollHours * 15, 100)}%; background: linear-gradient(90deg, #ff9a9e, #fad0c4);"></div>
+                    </div>
+                    <div class="metric-value">${scrollHours} hours</div>
+                </div>
+            </div>
+
+            <div class="metric-row">
+                <div class="metric-icon">🤗</div>
+                <div class="metric-info">
+                    <div class="metric-label">Physical Affection</div>
+                    <div class="metric-bar">
+                        <div class="metric-fill" style="width: ${Math.min(affection * 10, 100)}%;"></div>
+                    </div>
+                    <div class="metric-value">${affection} times</div>
+                </div>
+            </div>
+
+            <div class="metric-row">
+                <div class="metric-icon">😄</div>
+                <div class="metric-info">
+                    <div class="metric-label">Shared Laughter</div>
+                    <div class="metric-bar">
+                        <div class="metric-fill" style="width: ${Math.min(laughter * 15, 100)}%;"></div>
+                    </div>
+                    <div class="metric-value">${laughter} moments</div>
+                </div>
+            </div>
+        </div></div>`;
+
+        document.getElementById("resultBox").innerHTML = resultHTML;
+        loadHistory();
+    }
+
+    function clearInputs() {
+        document.getElementById("screenFreeTime").value = "";
+        document.getElementById("talkMinutes").value = "";
+        document.getElementById("scrollHours").value = "";
+        document.getElementById("affection").value = "";
+        document.getElementById("laughter").value = "";
+        document.getElementById("resultBox").innerHTML = "";
+    }
+
+    function loadHistory() {
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+        let scores = (userData.wellbeingScores || []).slice(-7).reverse();
+
+        let html = "";
+        if (scores.length === 0) {
+            html = "<p style='color: #999; text-align: center; padding: 2rem;'>No scores yet. Take the assessment above! 📊</p>";
+        } else {
+            html = "<div style='overflow-x: auto;'><table style='width: 100%; border-collapse: collapse;'>";
+            html += "<tr style='border-bottom: 2px solid #ffe0e6;'><th style='text-align: left; padding: 1rem; font-weight: 700; color: #2d3436;'>Date</th><th style='text-align: center; padding: 1rem; font-weight: 700; color: #2d3436;'>Score</th><th style='text-align: center; padding: 1rem; font-weight: 700; color: #2d3436;'>Status</th><th style='text-align: center; padding: 1rem; font-weight: 700; color: #2d3436;'>Quality</th></tr>";
+            scores.forEach(s => {
+                let quality = s.score >= 80 ? "🌟 Excellent" : s.score >= 60 ? "💛 Good" : s.score >= 40 ? "⚠️ Fair" : "❌ Needs Work";
+                let statusColor = s.score >= 80 ? "#ff4b7d" : s.score >= 60 ? "#f39c12" : "#e74c3c";
+                html += `<tr style='border-bottom: 1px solid #f0f0f0;'><td style='padding: 1rem; color: #636e72;'>${s.date}</td><td style='text-align: center; padding: 1rem;'><span style='color: ${statusColor}; font-weight: 700; font-size: 1.2em;'>${s.score}</span>/100</td><td style='text-align: center; padding: 1rem; color: #636e72;'>${quality}</td><td style='text-align: center; padding: 1rem; color: #636e72;'>${s.emotional}% 💕</td></tr>`;
+            });
+            html += "</table></div>";
+        }
+        document.getElementById("history").innerHTML = html;
+    }
+
+    window.onload = function() {
+        if (!localStorage.getItem("currentUser")) {
+            window.location.href = "login.html";
+            return;
+        }
+        loadHistory();
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Insights - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>💬 AI-Powered Insights</h1>
+    <p>Conversation starters & relationship wisdom</p>
+
+    <h2>Today's Conversation Starters</h2>
+    <div id="conversationStarters"></div>
+
+    <h2>Relationship Tips</h2>
+    <div id="tipsSection"></div>
+
+    <h2>Quick Reflection Questions</h2>
+    <div id="reflectionQuestions"></div>
+
+    <button onclick="generateNewInsights()">Generate New Insights</button>
+
+    <button onclick="window.location.href='dashboard.html'">⬅ Back to Dashboard</button>
+</div>
+
+<script>
+    const conversationTopics = [
+        { question: "What's one dream you have that you haven't told me about?", category: "Dreams" },
+        { question: "When did you first realize you were falling in love?", category: "Love" },
+        { question: "What's something I do that makes you feel safe?", category: "Security" },
+        { question: "If we could go anywhere without any constraints, where would you want to go?", category: "Adventure" },
+        { question: "What's a quality of mine that you admire the most?", category: "Appreciation" },
+        { question: "How can I better support you in your goals?", category: "Support" },
+        { question: "What's a fear that you've overcome together with me?", category: "Growth" },
+        { question: "What's your favorite memory with me?", category: "Memories" },
+        { question: "How do you feel loved? What makes you feel most cherished?", category: "Love Languages" },
+        { question: "What's something you want to learn or experience together?", category: "Learning" },
+        { question: "How has our relationship changed you for the better?", category: "Personal Growth" },
+        { question: "What's a challenge we've overcome together that made us stronger?", category: "Resilience" }
+    ];
+
+    const relationshipTips = [
+        { title: "Active Listening", tip: "Listen to understand, not to respond. Put away distractions and give your full attention.", emoji: "👂" },
+        { title: "Express Gratitude", tip: "Say 'thank you' for the little things. Appreciation strengthens bonds.", emoji: "🙏" },
+        { title: "Date Nights Matter", tip: "Schedule regular times together without phones. Quality over quantity!", emoji: "🌃" },
+        { title: "Communicate Clearly", tip: "Use 'I feel...' instead of 'You always...' to avoid blame.", emoji: "💬" },
+        { title: "Physical Connection", tip: "Hold hands, hug, or cuddle. Oxytocin builds emotional bonds.", emoji: "🤗" },
+        { title: "Laugh Together", tip: "Laughter is the best medicine. Watch something funny and laugh together.", emoji: "😂" },
+        { title: "Support Their Dreams", tip: "Be their biggest cheerleader. Success means more when shared.", emoji: "📣" },
+        { title: "Apologize Sincerely", tip: "When wrong, own it, apologize, and make amends. Pride builds walls.", emoji: "💕" },
+        { title: "Learn Love Languages", tip: "Everyone shows and receives love differently. Discover yours.", emoji: "💝" },
+        { title: "Share Your Feelings", tip: "Vulnerability creates intimacy. Open up about your emotions.", emoji: "❤️" },
+        { title: "Respect Differences", tip: "You're unique individuals. Celebrate what makes you different.", emoji: "🌈" },
+        { title: "Plan Surprises", tip: "Small surprises show you're thinking of them. Keep romance alive!", emoji: "🎁" }
+    ];
+
+    const reflectionQuestions = [
+        "How have we grown together this past month?",
+        "What's one thing I can do to improve our relationship?",
+        "Are we making time for each other?",
+        "How do we handle conflicts? Can we improve?",
+        "What brings us the most joy together?"
+    ];
+
+    function generateNewInsights() {
+        loadInsights();
+        alert("New insights generated! 💡");
+    }
+
+    function loadInsights() {
+        // Get random conversation starters
+        let starters = [];
+        for (let i = 0; i < 3; i++) {
+            let random = Math.floor(Math.random() * conversationTopics.length);
+            starters.push(conversationTopics[random]);
+        }
+        
+        let starterHTML = "";
+        starters.forEach((starter, index) => {
+            starterHTML += `<div class="insight-box">
+                <p><strong>${index + 1}. ${starter.category}</strong></p>
+                <p>"${starter.question}"</p>
+                <p style="font-size: 0.9em; color: #888;">💡 A great way to deepen your connection today.</p>
+            </div>`;
+        });
+        document.getElementById("conversationStarters").innerHTML = starterHTML;
+
+        // Get random tips
+        let tips = [];
+        for (let i = 0; i < 3; i++) {
+            let random = Math.floor(Math.random() * relationshipTips.length);
+            tips.push(relationshipTips[random]);
+        }
+
+        let tipsHTML = "";
+        tips.forEach(tip => {
+            tipsHTML += `<div class="insight-box">
+                <p><strong>${tip.emoji} ${tip.title}</strong></p>
+                <p>${tip.tip}</p>
+            </div>`;
+        });
+        document.getElementById("tipsSection").innerHTML = tipsHTML;
+
+        // Get random reflection questions
+        let questionsHTML = "";
+        for (let i = 0; i < 2; i++) {
+            let random = Math.floor(Math.random() * reflectionQuestions.length);
+            questionsHTML += `<div class="insight-box">
+                <p>🤔 "${reflectionQuestions[random]}"</p>
+                <p style="font-size: 0.9em; color: #888;">Take a moment to reflect together.</p>
+            </div>`;
+        }
+        document.getElementById("reflectionQuestions").innerHTML = questionsHTML;
+    }
+
+    window.onload = function() {
+        if (!localStorage.getItem("currentUser")) {
+            window.location.href = "login.html";
+            return;
+        }
+        loadInsights();
+    }
+</script>
+
+</body>
+</html>

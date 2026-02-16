@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Activities - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Fun Activities Together 🎉</h1>
+    <p id="subtitle">Ideas tailored to your bond</p>
+
+    <h2>This Week's Activity Ideas</h2>
+    <div id="activitiesContainer"></div>
+
+    <button onclick="generateActivities()">Get More Ideas</button>
+
+    <button onclick="window.location.href='dashboard.html'">⬅ Back to Dashboard</button>
+</div>
+
+<script>
+    const romanticActivities = [
+        { activity: "Sunset Dinner Date", description: "Cook dinner together or go to a restaurant with a view", time: "2-3 hours", emoji: "🌅" },
+        { activity: "Movie Marathon", description: "Watch your favorite movies with snacks and cuddles", time: "3-4 hours", emoji: "🎬" },
+        { activity: "Couples Dance", description: "Learn a dance together online or at a class", time: "1-2 hours", emoji: "💃" },
+        { activity: "Picnic in Park", description: "Pack a nice meal and spend time in nature", time: "2-3 hours", emoji: "🧺" },
+        { activity: "Couples Massage", description: "Give each other massages at home", time: "1-2 hours", emoji: "💆" },
+        { activity: "Karaoke Night", description: "Sing your favorite songs together online", time: "1-2 hours", emoji: "🎤" },
+        { activity: "Wine Tasting", description: "Try new wines and pair with cheese", time: "1-2 hours", emoji: "🍷" },
+        { activity: "Photo Shoot", description: "Take beautiful photos together at scenic spots", time: "1-2 hours", emoji: "📸" }
+    ];
+
+    const siblingActivities = [
+        { activity: "Game Night", description: "Play board games, video games, or card games", time: "2-3 hours", emoji: "🎮" },
+        { activity: "Funny Movie", description: "Watch comedy together and laugh until your belly hurts", time: "2 hours", emoji: "😂" },
+        { activity: "Cook Together", description: "Make a meal or dessert together with no judgment", time: "2-3 hours", emoji: "🍳" },
+        { activity: "Adventure Outing", description: "Go hiking, explore a new place, or try a sport", time: "3-4 hours", emoji: "🏔️" },
+        { activity: "Music Session", description: "Play music, sing, or dance together", time: "1-2 hours", emoji: "🎵" },
+        { activity: "Road Trip", description: "Drive somewhere with good music and snacks", time: "Half day", emoji: "🚗" },
+        { activity: "DIY Project", description: "Create something together - art, craft, whatever", time: "2-3 hours", emoji: "🎨" },
+        { activity: "Mischief Time", description: "Pull harmless pranks or inside jokes", time: "1-2 hours", emoji: "😜" }
+    ];
+
+    const parentChildActivities = [
+        { activity: "Cook Together", description: "Make family recipes or try something new", time: "2-3 hours", emoji: "👨‍🍳" },
+        { activity: "Outdoor Walk", description: "Take a meaningful walk while talking", time: "1-2 hours", emoji: "🚶" },
+        { activity: "Learn Something", description: "Take a class together or teach each other skills", time: "1-2 hours", emoji: "📚" },
+        { activity: "Movie Night", description: "Watch something together and discuss it", time: "2-3 hours", emoji: "🎬" },
+        { activity: "Hobby Sharing", description: "Try each other's hobbies or interests", time: "2-3 hours", emoji: "🎯" },
+        { activity: "Volunteer Together", description: "Give back to the community as a team", time: "2-4 hours", emoji: "🤝" },
+        { activity: "Photo Album", description: "Look through old photos and reminisce", time: "1-2 hours", emoji: "📷" },
+        { activity: "Life Advice Talk", description: "Have a meaningful conversation about life", time: "1-2 hours", emoji: "💭" }
+    ];
+
+    const familyActivities = [
+        { activity: "Family Dinner", description: "Cook a meal together without phones", time: "2-3 hours", emoji: "🍽️" },
+        { activity: "Game Night", description: "Play games that everyone can enjoy", time: "2-3 hours", emoji: "🎲" },
+        { activity: "Karaoke Party", description: "Sing together and have fun embarrassing each other", time: "2 hours", emoji: "🎤" },
+        { activity: "Movie Marathon", description: "Watch movies together with lots of snacks", time: "4+ hours", emoji: "🎬" },
+        { activity: "Picnic or BBQ", description: "Cook and eat outdoors together", time: "3-4 hours", emoji: "🔥" },
+        { activity: "Photo Session", description: "Take family photos and create memories", time: "2-3 hours", emoji: "📸" },
+        { activity: "Road Trip", description: "Go somewhere new as a family", time: "Full day", emoji: "🚙" },
+        { activity: "Sports Day", description: "Play outdoor games or sports together", time: "2-3 hours", emoji: "⚽" }
+    ];
+
+    const friendshipActivities = [
+        { activity: "Adventure Day", description: "Go hiking, explore, or try something new", time: "Half/Full day", emoji: "🎢" },
+        { activity: "Movie Marathon", description: "Watch movies and eat junk food guilt-free", time: "3-4 hours", emoji: "🎬" },
+        { activity: "Game Night", description: "Play board games or video games", time: "2-3 hours", emoji: "🎮" },
+        { activity: "Dinner Out", description: "Go to your favorite restaurant and catch up", time: "2-3 hours", emoji: "🍽️" },
+        { activity: "Road Trip", description: "Take a drive with good music and conversation", time: "Half day", emoji: "🚗" },
+        { activity: "Spa Day", description: "Get massages, do nails, or spa treatments", time: "2-3 hours", emoji: "💅" },
+        { activity: "Karaoke Night", description: "Sing together and laugh at each other", time: "2-3 hours", emoji: "🎤" },
+        { activity: "Photo Shoot", description: "Take fun photos together and create memories", time: "2-3 hours", emoji: "📸" }
+    ];
+
+    function getActivitiesForRelationship(relType) {
+        switch(relType) {
+            case "sibling": return siblingActivities;
+            case "parent-child": return parentChildActivities;
+            case "family": return familyActivities;
+            case "friendship": return friendshipActivities;
+            default: return romanticActivities;
+        }
+    }
+
+    function generateActivities() {
+        loadActivities();
+        alert("New activities generated! 🎉");
+    }
+
+    function loadActivities() {
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+        let relType = userData.relationshipType || "romantic";
+
+        const subtitles = {
+            romantic: "Date ideas to keep the spark alive",
+            sibling: "Fun things to do with your sibling",
+            "parent-child": "Quality time activities",
+            family: "Family bonding activities",
+            friendship: "Adventures with your best friend"
+        };
+        document.getElementById("subtitle").innerText = subtitles[relType] || "Fun things to do together";
+
+        let allActivities = getActivitiesForRelationship(relType);
+        
+        // Get 4 random activities
+        let selected = [];
+        for (let i = 0; i < 4; i++) {
+            let random = Math.floor(Math.random() * allActivities.length);
+            selected.push(allActivities[random]);
+        }
+
+        let html = "";
+        selected.forEach(act => {
+            html += `<div class="insight-box">
+                <p><strong>${act.emoji} ${act.activity}</strong></p>
+                <p>${act.description}</p>
+                <p style="font-size: 0.85em; color: #888;">⏱️ Time: ${act.time}</p>
+                <button onclick="saveActivity('${act.activity}')" style="padding: 5px 15px; font-size: 14px; margin-top: 10px;">💾 Save Idea</button>
+            </div>`;
+        });
+
+        document.getElementById("activitiesContainer").innerHTML = html;
+    }
+
+    function saveActivity(name) {
+        alert(`💾 "${name}" saved to your ideas! Do it soon!`);
+    }
+
+    window.onload = function() {
+        if (!localStorage.getItem("currentUser")) {
+            window.location.href = "login.html";
+            return;
+        }
+        loadActivities();
+    }
+</script>
+
+</body>
+</html>

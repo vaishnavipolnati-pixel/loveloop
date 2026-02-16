@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Couple Compatibility Quiz - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Couple Compatibility Quiz 💘</h1>
+    <p>Test how well you know each other!</p>
+
+    <h2>Quick Fire Questions</h2>
+
+    <label style="text-align: left; display: block; margin: 15px 0;">
+        <strong>1. What's your ideal date?</strong>
+        <select id="q1" class="input-field">
+            <option>Romantic Dinner 🍽️</option>
+            <option>Movie Night 🎬</option>
+            <option>Beach/Nature Walk 🏖️</option>
+            <option>Adventure Activity 🎢</option>
+        </select>
+    </label>
+
+    <label style="text-align: left; display: block; margin: 15px 0;">
+        <strong>2. Dream vacation destination?</strong>
+        <select id="q2" class="input-field">
+            <option>Paris - City of Love 🗼</option>
+            <option>Tropical Beach 🌴</option>
+            <option>Mountain Adventure 🏔️</option>
+            <option>Cultural Exploration 🏛️</option>
+        </select>
+    </label>
+
+    <label style="text-align: left; display: block; margin: 15px 0;">
+        <strong>3. How do you handle conflicts?</strong>
+        <select id="q3" class="input-field">
+            <option>Talk it out calmly 💬</option>
+            <option>Take a break and cool down ❄️</option>
+            <option>Compromise quickly 🤝</option>
+            <option>Avoid and let it settle 🤐</option>
+        </select>
+    </label>
+
+    <label style="text-align: left; display: block; margin: 15px 0;">
+        <strong>4. Favorite way to spend time?</strong>
+        <select id="q4" class="input-field">
+            <option>Cuddling & talking 💕</option>
+            <option>Doing activities together 🎮</option>
+            <option>Exploring new places 🗺️</option>
+            <option>Quiet time together 📖</option>
+        </select>
+    </label>
+
+    <label style="text-align: left; display: block; margin: 15px 0;">
+        <strong>5. What does love mean to you?</strong>
+        <select id="q5" class="input-field">
+            <option>Trust & loyalty 🔐</option>
+            <option>Passion & excitement ❤️</option>
+            <option>Support & growth 🌱</option>
+            <option>Comfort & safety 🏠</option>
+        </select>
+    </label>
+
+    <button onclick="calculateCompatibility()">Calculate Compatibility 💖</button>
+
+    <div id="resultBox"></div>
+
+    <h2>Quiz History</h2>
+    <div id="history"></div>
+
+    <button onclick="window.location.href='dashboard.html'">⬅ Back to Dashboard</button>
+</div>
+
+<script>
+    function calculateCompatibility() {
+        let answers = {
+            q1: document.getElementById("q1").value,
+            q2: document.getElementById("q2").value,
+            q3: document.getElementById("q3").value,
+            q4: document.getElementById("q4").value,
+            q5: document.getElementById("q5").value
+        };
+
+        // Calculate score based on answer variety (more diverse = stronger couple)
+        let uniqueAnswers = new Set(Object.values(answers)).size;
+        let baseScore = uniqueAnswers * 15 + 25;
+        
+        // Add some randomness for fun
+        let score = Math.min(baseScore + Math.floor(Math.random() * 20), 100);
+
+        // Save to history
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+
+        if (!userData.quizzes) userData.quizzes = [];
+
+        userData.quizzes.push({
+            date: new Date().toLocaleDateString(),
+            score: score,
+            answers: answers
+        });
+
+        users[currentUser] = userData;
+        localStorage.setItem("users", JSON.stringify(users));
+
+        // Display result
+        let resultHTML = `<div class="score-card">
+            <h2 style="font-size: 2.2em; color: #ff4b7d;">${score}% Compatible 💘</h2>`;
+
+        if (score >= 90) {
+            resultHTML += `<p>🌟 <strong>Perfect Match!</strong> You're soul mates! 💕</p>
+                <p>Your bond is exceptional. Keep nurturing this beautiful connection!</p>`;
+        } else if (score >= 75) {
+            resultHTML += `<p>💛 <strong>Highly Compatible!</strong> Great potential together! 💖</p>
+                <p>You complement each other well. Celebrate what you have!</p>`;
+        } else if (score >= 60) {
+            resultHTML += `<p>💕 <strong>Compatible!</strong> You share a solid foundation.</p>
+                <p>Focus on communication and understanding each other better.</p>`;
+        } else if (score >= 45) {
+            resultHTML += `<p>⚡ <strong>Interesting Mix!</strong> Your differences make you stronger.</p>
+                <p>Embrace what makes you unique and learn from each other!</p>`;
+        } else {
+            resultHTML += `<p>🌈 <strong>Unique Connection!</strong> Love isn't just about matching.</p>
+                <p>Sometimes opposites attract. Keep working on your bond!</p>`;
+        }
+
+        resultHTML += `</div>`;
+        document.getElementById("resultBox").innerHTML = resultHTML;
+        loadHistory();
+    }
+
+    function loadHistory() {
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+        let quizzes = (userData.quizzes || []).slice(-5).reverse();
+
+        let html = "";
+        if (quizzes.length === 0) {
+            html = "<p style='color: #999;'>Take the quiz to see your history!</p>";
+        } else {
+            html = "<table class='table'>";
+            html += "<tr><th>Date</th><th>Score</th><th>Result</th></tr>";
+            quizzes.forEach(quiz => {
+                let result = quiz.score >= 90 ? "🌟 Perfect" : quiz.score >= 75 ? "💛 Highly Compatible" : quiz.score >= 60 ? "💕 Compatible" : "⚡ Unique";
+                html += `<tr><td>${quiz.date}</td><td><strong style='color: #ff4b7d;'>${quiz.score}%</strong></td><td>${result}</td></tr>`;
+            });
+            html += "</table>";
+        }
+        document.getElementById("history").innerHTML = html;
+    }
+
+    window.onload = function() {
+        if (!localStorage.getItem("currentUser")) {
+            window.location.href = "login.html";
+            return;
+        }
+        loadHistory();
+    }
+</script>
+
+</body>
+</html>

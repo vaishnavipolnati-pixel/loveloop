@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mood Tracker - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 50%, #ffd4dc 100%);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #e31b44, #ff4b7d);
+            padding: 30px 20px;
+            color: white;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(227, 27, 68, 0.2);
+        }
+        .page-header h1 {
+            color: white;
+            margin-bottom: 8px;
+            font-size: 2em;
+            font-weight: 800;
+        }
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1em;
+        }
+        .page-content {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 20px 30px;
+        }
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(227, 27, 68, 0.1);
+            margin-bottom: 25px;
+            border: 2px solid #ffb6c1;
+        }
+        .mood-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        .mood-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid #ffb6c1;
+            background: white;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mood-btn:hover {
+            border-color: #ff4b7d;
+            transform: scale(1.15);
+            box-shadow: 0 4px 15px rgba(255, 75, 125, 0.25);
+        }
+        .mood-btn.selected {
+            background: linear-gradient(135deg, #ff4b7d, #ff6b9d);
+            border-color: #ff4b7d;
+            color: white;
+            transform: scale(1.2);
+        }
+        .mood-label {
+            font-size: 0.85em;
+            color: #666;
+            text-align: center;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+        .mood-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid #ffe0e6;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff4b7d;
+            box-shadow: 0 0 0 3px rgba(255, 75, 125, 0.1);
+        }
+        .history-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-top: 30px;
+        }
+        .history-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #ffe0e6;
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .history-item-header {
+            color: #ff4b7d;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .history-item-note {
+            margin-top: 8px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            font-size: 0.95em;
+            color: #666;
+        }
+        .back-button {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <h1>😊 Mood Tracker</h1>
+    <p>Track your emotions and share how you're feeling</p>
+</div>
+
+<div class="page-content">
+    <div class="form-section">
+        <h2 style="color: #ff4b7d; margin-bottom: 25px; font-size: 1.2em;">How are you feeling right now?</h2>
+        
+        <div class="mood-buttons">
+            <div class="mood-item">
+                <button class="mood-btn" onclick="recordMood('😄', 'Amazing')">😄</button>
+                <p class="mood-label">Amazing</p>
+            </div>
+            <div class="mood-item">
+                <button class="mood-btn" onclick="recordMood('😊', 'Happy')">😊</button>
+                <p class="mood-label">Happy</p>
+            </div>
+            <div class="mood-item">
+                <button class="mood-btn" onclick="recordMood('😐', 'Neutral')">😐</button>
+                <p class="mood-label">Neutral</p>
+            </div>
+            <div class="mood-item">
+                <button class="mood-btn" onclick="recordMood('😔', 'Sad')">😔</button>
+                <p class="mood-label">Sad</p>
+            </div>
+            <div class="mood-item">
+                <button class="mood-btn" onclick="recordMood('😤', 'Frustrated')">😤</button>
+                <p class="mood-label">Frustrated</p>
+            </div>
+            <div class="mood-item">
+                <button class="mood-btn" onclick="recordMood('😍', 'In Love')">😍</button>
+                <p class="mood-label">In Love</p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="moodNote">📝 Add a note (optional)</label>
+            <textarea id="moodNote" class="input-field" placeholder="What's on your mind? What's making you feel this way?..." rows="4"></textarea>
+        </div>
+        
+        <button onclick="saveMood()" style="width: 100%; padding: 14px;">Save Mood ✓</button>
+    </div>
+
+    <div class="history-section">
+        <h2 style="color: #ff4b7d; margin-bottom: 20px; font-size: 1.2em;">📊 Your Mood History</h2>
+        <div id="moodHistory"></div>
+    </div>
+
+    <div class="back-button">
+        <button onclick="window.location.href='dashboard.html'" style="background: linear-gradient(135deg, #999, #bbb);">⬅ Back to Dashboard</button>
+    </div>
+</div>
+
+<script>
+    let selectedMood = null;
+
+    function recordMood(emoji, label) {
+        selectedMood = { emoji, label };
+        document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('selected'));
+        event.target.classList.add('selected');
+    }
+
+    function saveMood() {
+        if (!selectedMood) {
+            alert("Please select a mood 😊");
+            return;
+        }
+
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+
+        let note = document.getElementById("moodNote").value;
+        let today = new Date().toISOString().split('T')[0];
+
+        // Initialize moods array if it doesn't exist
+        if (!userData.moods) userData.moods = [];
+
+        // Check if already recorded today
+        let existingIndex = userData.moods.findIndex(m => m.date === today);
+        if (existingIndex !== -1) {
+            userData.moods[existingIndex] = {
+                date: today,
+                emoji: selectedMood.emoji,
+                label: selectedMood.label,
+                note: note,
+                time: new Date().toLocaleTimeString()
+            };
+        } else {
+            userData.moods.push({
+                date: today,
+                emoji: selectedMood.emoji,
+                label: selectedMood.label,
+                note: note,
+                time: new Date().toLocaleTimeString()
+            });
+        }
+
+        users[currentUser] = userData;
+        localStorage.setItem("users", JSON.stringify(users));
+
+        alert(`Mood recorded: ${selectedMood.emoji} ${selectedMood.label} ✨`);
+        loadMoodHistory();
+        document.getElementById("moodNote").value = "";
+        selectedMood = null;
+        document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('selected'));
+    }
+
+    function loadMoodHistory() {
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+        let moods = (userData.moods || []).slice(-7).reverse();
+
+        let html = "<table class='table'>";
+        html += "<tr><th>Date</th><th>Mood</th><th>Note</th></tr>";
+
+        moods.forEach(mood => {
+            html += `<tr>
+                <td>${mood.date}</td>
+                <td>${mood.emoji} ${mood.label}</td>
+                <td>${mood.note || "-"}</td>
+            </tr>`;
+        });
+
+        html += "</table>";
+        document.getElementById("moodHistory").innerHTML = html;
+    }
+
+    window.onload = function() {
+        if (!localStorage.getItem("currentUser")) {
+            window.location.href = "login.html";
+            return;
+        }
+        loadMoodHistory();
+    }
+</script>
+
+</body>
+</html>

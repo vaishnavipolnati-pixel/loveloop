@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Milestones - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Relationship Milestones 🎉</h1>
+    <p>Celebrate your journey together</p>
+
+    <h2>Add a Milestone</h2>
+
+    <input type="text" id="milestoneName" class="input-field" placeholder="Milestone name (e.g., First trip together)">
+    <textarea id="milestoneDesc" class="input-field" placeholder="What makes this milestone special?"></textarea>
+    <input type="date" id="milestoneDate" class="input-field">
+
+    <label style="text-align: left; display: block; margin: 15px 0;">
+        <strong>Milestone Type:</strong>
+        <select id="milestoneType" class="input-field" style="padding: 12px 15px; border: 2px solid #ffe0e6;">
+            <option>Anniversary</option>
+            <option>Achievement</option>
+            <option>First Time</option>
+            <option>Celebration</option>
+            <option>Memory</option>
+        </select>
+    </label>
+
+    <button onclick="addMilestone()">🎊 Add Milestone</button>
+
+    <h2>Your Milestones</h2>
+    <div id="milestonesList"></div>
+
+    <button onclick="window.location.href='dashboard.html'">⬅ Back to Dashboard</button>
+</div>
+
+<script>
+    function addMilestone() {
+        let name = document.getElementById("milestoneName").value;
+        let desc = document.getElementById("milestoneDesc").value;
+        let date = document.getElementById("milestoneDate").value;
+        let type = document.getElementById("milestoneType").value;
+
+        if (!name || !desc || !date) {
+            alert("Please fill all fields 💖");
+            return;
+        }
+
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+
+        if (!userData.milestones) userData.milestones = [];
+
+        const emojis = {
+            Anniversary: "💑",
+            Achievement: "🏆",
+            "First Time": "✨",
+            Celebration: "🎉",
+            Memory: "📸"
+        };
+
+        userData.milestones.push({
+            id: Date.now(),
+            name: name,
+            description: desc,
+            date: date,
+            type: type,
+            emoji: emojis[type] || "🎊",
+            createdDate: new Date().toLocaleDateString()
+        });
+
+        users[currentUser] = userData;
+        localStorage.setItem("users", JSON.stringify(users));
+
+        alert(`🎉 Milestone "${name}" added! Cheers to your beautiful journey!`);
+        loadMilestones();
+        
+        document.getElementById("milestoneName").value = "";
+        document.getElementById("milestoneDesc").value = "";
+        document.getElementById("milestoneDate").value = "";
+    }
+
+    function deleteMilestone(id) {
+        if (confirm("Remove this milestone? 😢")) {
+            let currentUser = localStorage.getItem("currentUser");
+            let users = JSON.parse(localStorage.getItem("users") || "{}");
+            let userData = users[currentUser];
+            
+            userData.milestones = userData.milestones.filter(m => m.id !== id);
+            users[currentUser] = userData;
+            localStorage.setItem("users", JSON.stringify(users));
+            
+            loadMilestones();
+        }
+    }
+
+    function loadMilestones() {
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+        let milestones = (userData.milestones || []).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        let html = "";
+        if (milestones.length === 0) {
+            html = "<p style='color: #999; text-align: center;'>No milestones yet. Create your first one! 🎊</p>";
+        } else {
+            milestones.forEach(m => {
+                html += `<div class="insight-box">
+                    <p><strong>${m.emoji} ${m.name}</strong></p>
+                    <p>${m.description}</p>
+                    <p style="font-size: 0.85em; color: #888;">📅 ${m.date} | ${m.type}</p>
+                    <button onclick="deleteMilestone(${m.id})" style="padding: 5px 10px; font-size: 14px; margin-top: 10px;">✓ Done</button>
+                </div>`;
+            });
+        }
+        document.getElementById("milestonesList").innerHTML = html;
+    }
+
+    window.onload = function() {
+        if (!localStorage.getItem("currentUser")) {
+            window.location.href = "login.html";
+            return;
+        }
+        loadMilestones();
+    }
+</script>
+
+</body>
+</html>

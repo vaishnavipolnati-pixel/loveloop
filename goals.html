@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Relationship Goals - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Relationship Goals 🎯</h1>
+    <p>Dream together, grow together</p>
+
+    <h2>Set a New Goal</h2>
+
+    <input type="text" id="goalTitle" class="input-field" placeholder="Goal title (e.g., Date every week)">
+    
+    <label style="text-align: left; display: block; margin: 15px 0;">
+        <strong>Category:</strong>
+        <select id="goalCategory" class="input-field" style="padding: 12px 15px; border: 2px solid #ffe0e6;">
+            <option>Communication</option>
+            <option>Quality Time</option>
+            <option>Physical Intimacy</option>
+            <option>Emotional Support</option>
+            <option>Adventure</option>
+            <option>Growth</option>
+        </select>
+    </label>
+
+    <textarea id="goalDescription" class="input-field" placeholder="How will you achieve this goal? What does success look like?"></textarea>
+
+    <label style="text-align: left; display: block; margin: 15px 0;">
+        <strong>Target Date:</strong>
+        <input type="date" id="goalDate" class="input-field">
+    </label>
+
+    <button onclick="addGoal()">Add Goal</button>
+
+    <h2>Your Goals</h2>
+    <div id="goalsList"></div>
+
+    <button onclick="window.location.href='dashboard.html'">⬅ Back to Dashboard</button>
+</div>
+
+<script>
+    const goalCategories = {
+        'Communication': '💬',
+        'Quality Time': '⏰',
+        'Physical Intimacy': '💋',
+        'Emotional Support': '🤗',
+        'Adventure': '🌍',
+        'Growth': '🌱'
+    };
+
+    function addGoal() {
+        let title = document.getElementById("goalTitle").value;
+        let category = document.getElementById("goalCategory").value;
+        let description = document.getElementById("goalDescription").value;
+        let date = document.getElementById("goalDate").value;
+
+        if (!title || !description || !date) {
+            alert("Please fill all fields 💖");
+            return;
+        }
+
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+
+        if (!userData.goals) userData.goals = [];
+
+        userData.goals.push({
+            id: Date.now(),
+            title: title,
+            category: category,
+            description: description,
+            targetDate: date,
+            createdDate: new Date().toLocaleDateString(),
+            active: true,
+            progress: 0
+        });
+
+        users[currentUser] = userData;
+        localStorage.setItem("users", JSON.stringify(users));
+
+        alert(`Goal created: "${title}" 🎉`);
+        loadGoals();
+        
+        // Reset form
+        document.getElementById("goalTitle").value = "";
+        document.getElementById("goalDescription").value = "";
+        document.getElementById("goalDate").value = "";
+    }
+
+    function loadGoals() {
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+        let goals = userData.goals || [];
+
+        let html = "";
+        if (goals.length === 0) {
+            html = "<p style='color: #999;'>No goals yet. Start dreaming together! 💖</p>";
+        } else {
+            goals.forEach(goal => {
+                let emoji = goalCategories[goal.category] || "🎯";
+                html += `<div class="insight-box">
+                    <p><strong>${emoji} ${goal.category}</strong> - ${goal.title}</p>
+                    <p>${goal.description}</p>
+                    <p style="font-size: 0.9em; color: #888;">Target: ${goal.targetDate}</p>
+                    <button onclick="deleteGoal(${goal.id})" style="padding: 5px 10px; font-size: 14px; margin-top: 10px;">✓ Mark Complete</button>
+                </div>`;
+            });
+        }
+        document.getElementById("goalsList").innerHTML = html;
+    }
+
+    function deleteGoal(goalId) {
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+        
+        userData.goals = userData.goals.filter(g => g.id !== goalId);
+        users[currentUser] = userData;
+        localStorage.setItem("users", JSON.stringify(users));
+        
+        alert("Goal marked complete! 🎉 Celebrate this win!");
+        loadGoals();
+    }
+
+    window.onload = function() {
+        if (!localStorage.getItem("currentUser")) {
+            window.location.href = "login.html";
+            return;
+        }
+        loadGoals();
+    }
+</script>
+
+</body>
+</html>

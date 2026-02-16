@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Daily Check-In - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, #ff4b7d, #ff6b9d);
+            padding: 30px 20px;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .page-header h1 {
+            color: white;
+            margin-bottom: 8px;
+            font-size: 2em;
+        }
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1em;
+        }
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+        }
+        .form-group {
+            text-align: left;
+            margin-bottom: 22px;
+        }
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+        .slider-container {
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .slider-container input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+        .score-display {
+            text-align: center;
+            font-size: 1.2em;
+            color: #ff4b7d;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+        .page-content {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 20px 30px;
+        }
+        .back-button {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+        }
+        .history-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <h1>💭 Daily Check-In</h1>
+    <p>Take a moment to strengthen your connection and reflect together</p>
+</div>
+
+<div class="page-content">
+    <div class="form-section">
+        <h2 style="color: #ff4b7d; margin-bottom: 20px; font-size: 1.2em;">How are we doing?</h2>
+
+        <div class="form-group">
+            <label for="connectionScore">💕 How would you rate your connection today?</label>
+            <div class="slider-container">
+                <input type="range" id="connectionScore" min="1" max="10" value="5">
+                <div class="score-display" id="scoreDisplay">5 / 10</div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="appreciation">✨ What's one thing you appreciate about your partner?</label>
+            <textarea id="appreciation" class="input-field" placeholder="Share something sweet about them..." rows="4"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="challenges">💭 Any challenges we should talk about?</label>
+            <textarea id="challenges" class="input-field" placeholder="It's okay to share what's on your mind..." rows="4"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="activity">🎯 One thing you'd like to do together this week:</label>
+            <input type="text" id="activity" class="input-field" placeholder="E.g., Cook dinner together, take a walk, movie night...">
+        </div>
+
+        <button onclick="saveCheckIn()" style="width: 100%; padding: 14px;">Save Check-In ✓</button>
+    </div>
+
+    <div class="history-section">
+        <h2 style="color: #ff4b7d; margin-bottom: 20px; font-size: 1.2em;">📋 Recent Check-Ins</h2>
+        <div id="checkInHistory"></div>
+    </div>
+
+    <div class="back-button">
+        <button onclick="window.location.href='dashboard.html'" style="background: linear-gradient(135deg, #999, #bbb);">⬅ Back to Dashboard</button>
+    </div>
+</div>
+
+<script>
+    document.getElementById("connectionScore").addEventListener("input", function() {
+        document.getElementById("scoreDisplay").innerText = this.value + " / 10";
+    });
+
+    function saveCheckIn() {
+        let score = parseInt(document.getElementById("connectionScore").value);
+        let appreciation = document.getElementById("appreciation").value;
+        let challenges = document.getElementById("challenges").value;
+        let activity = document.getElementById("activity").value;
+
+        if (!appreciation || !activity) {
+            alert("Please fill in the appreciation and activity fields 💖");
+            return;
+        }
+
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+
+        if (!userData.checkIns) userData.checkIns = [];
+
+        userData.checkIns.push({
+            date: new Date().toLocaleDateString(),
+            time: new Date().toLocaleTimeString(),
+            connectionScore: score,
+            appreciation: appreciation,
+            challenges: challenges,
+            activity: activity
+        });
+
+        users[currentUser] = userData;
+        localStorage.setItem("users", JSON.stringify(users));
+
+        alert("✓ Check-in saved! 💕\n\nKeep communicating and strengthening your bond together!");
+        loadCheckInHistory();
+        
+        document.getElementById("connectionScore").value = 5;
+        document.getElementById("scoreDisplay").innerText = "5 / 10";
+        document.getElementById("appreciation").value = "";
+        document.getElementById("challenges").value = "";
+        document.getElementById("activity").value = "";
+    }
+
+    function loadCheckInHistory() {
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+        let checkIns = (userData.checkIns || []).slice(-5).reverse();
+
+        let html = "";
+        if (checkIns.length === 0) {
+            html = "<p style='color: #999; text-align: center; padding: 30px 0;'>No check-ins yet. Start by saving one today! 💖</p>";
+        } else {
+            checkIns.forEach(checkIn => {
+                html += `<div style="padding: 15px 0; border-bottom: 1px solid #ffe0e6;">
+                    <p style="color: #ff4b7d; font-weight: 600; margin-bottom: 10px;">📅 ${checkIn.date}</p>
+                    <p style="margin: 8px 0;"><strong>💕 Connection:</strong> ${checkIn.connectionScore}/10</p>
+                    <p style="margin: 8px 0;"><strong>✨ Appreciation:</strong> ${checkIn.appreciation}</p>
+                    <p style="margin: 8px 0;"><strong>🎯 Activity Plan:</strong> ${checkIn.activity}</p>
+                </div>`;
+            });
+        }
+        document.getElementById("checkInHistory").innerHTML = html;
+    }
+
+    window.onload = function() {
+        if (!localStorage.getItem("currentUser")) {
+            window.location.href = "login.html";
+            return;
+        }
+        loadCheckInHistory();
+    }
+</script>
+
+</body>
+</html>

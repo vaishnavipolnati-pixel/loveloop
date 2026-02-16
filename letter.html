@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Letters - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary: #ff4b7d;
+            --primary-light: #ff6b9d;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #fff5f7 100%);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            padding: 2rem;
+            color: white;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(255, 75, 125, 0.2);
+        }
+
+        .page-header h1 {
+            color: white;
+            font-size: 2.2em;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        .feature-description {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            border-left: 4px solid white;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .page-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1.5rem 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 {
+            font-size: 1.4em;
+            color: #2d3436;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 0.7rem;
+            font-size: 0.95em;
+        }
+
+        .form-group textarea,
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #ffe0e6;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea:focus,
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 75, 125, 0.1);
+        }
+
+        .occasion-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .occasion-btn {
+            padding: 1rem;
+            border: 2px solid #ffe0e6;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .occasion-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .occasion-btn.selected {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .button-group button {
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .button-group button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 75, 125, 0.2);
+        }
+
+        .letters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .letter-card {
+            background: linear-gradient(135deg, rgba(255, 107, 157, 0.08), rgba(255, 75, 125, 0.05));
+            border-radius: 14px;
+            padding: 1.5rem;
+            border: 2px solid #ffe0e6;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .letter-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(255, 75, 125, 0.15);
+            border-color: var(--primary);
+        }
+
+        .letter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .letter-occasion {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #2d3436;
+        }
+
+        .letter-status {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.75em;
+            font-weight: 700;
+        }
+
+        .letter-status.upcoming {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .letter-status.sent {
+            background: #c8e6c9;
+            color: #388e3c;
+        }
+
+        .letter-date {
+            font-size: 0.9em;
+            color: #636e72;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .letter-content {
+            color: #2d3436;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            flex-grow: 1;
+            max-height: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .letter-footer {
+            display: flex;
+            gap: 0.5rem;
+            border-top: 1px solid #ffe0e6;
+            padding-top: 1rem;
+        }
+
+        .delete-btn {
+            padding: 0.6rem 1rem;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex-grow: 1;
+        }
+
+        .delete-btn:hover {
+            background: #ff5252;
+        }
+
+        .view-btn {
+            padding: 0.6rem 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex-grow: 1;
+        }
+
+        .view-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 2em;
+            font-weight: 700;
+            cursor: pointer;
+            color: #999;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: var(--primary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 1rem;
+        }
+
+        .back-button {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-button button {
+            background: linear-gradient(135deg, #999, #bbb);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .section-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 2rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 3px solid #ffe0e6;
+            padding-bottom: 0.5rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 1.8em;
+            }
+
+            .letters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <h1>💌 Love Letters</h1>
+    <p>Schedule heartfelt messages for special moments</p>
+    <div class="feature-description">
+        📬 <strong>What this is for:</strong> Write beautiful love letters and schedule them for special occasions like anniversaries, birthdays, or "just because" moments. Your messages will remind them how much they mean to you on important days!
+    </div>
+</div>
+
+<div class="page-content">
+    <!-- Schedule Letter Card -->
+    <div class="card">
+        <h2>✍️ Write a Love Letter</h2>
+
+        <div class="form-group">
+            <label for="letterText">💝 Your Letter</label>
+            <textarea id="letterText" placeholder="Pour your heart out... write what you truly feel!" rows="6"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>🎉 What's the Occasion?</label>
+            <div class="occasion-buttons">
+                <button class="occasion-btn" onclick="selectOccasion(this, '💕 Anniversary')">💕 Anniversary</button>
+                <button class="occasion-btn" onclick="selectOccasion(this, '🎂 Birthday')">🎂 Birthday</button>
+                <button class="occasion-btn" onclick="selectOccasion(this, '💖 Just Because')">💖 Just Because</button>
+                <button class="occasion-btn" onclick="selectOccasion(this, '🎄 Holiday')">🎄 Holiday</button>
+                <button class="occasion-btn" onclick="selectOccasion(this, '🎁 Special Day')">🎁 Special Day</button>
+                <button class="occasion-btn" onclick="selectOccasion(this, '📍 Milestone')">📍 Milestone</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="letterDate">📅 When should it be sent?</label>
+            <input type="date" id="letterDate">
+        </div>
+
+        <div class="form-group">
+            <label for="occasion">📝 Custom Occasion (optional)</label>
+            <input type="text" id="occasion" placeholder="E.g., 1 Year Together, Got the Job, etc.">
+        </div>
+
+        <div class="button-group">
+            <button onclick="scheduleLetter()">💌 Schedule Letter</button>
+            <button onclick="clearForm()" style="background: linear-gradient(135deg, #999, #bbb);">Clear</button>
+        </div>
+    </div>
+
+    <!-- Letters Collection -->
+    <div class="card">
+        <h2>📬 Your Scheduled Letters</h2>
+
+        <div id="upcomingSection"></div>
+        <div id="sentSection"></div>
+
+        <div id="emptyMessage" class="empty-state">
+            <div class="empty-state-icon">💌</div>
+            <p style="font-size: 1.1em;">No letters scheduled yet. Express your love! 💕</p>
+        </div>
+    </div>
+
+    <div class="back-button">
+        <button onclick="window.location.href='dashboard.html'">⬅ Back to Dashboard</button>
+    </div>
+</div>
+
+<!-- Letter Modal -->
+<div id="letterModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h2 style="color: var(--primary); margin-bottom: 1.5rem;" id="modalTitle">Letter</h2>
+        <div id="modalContent" style="line-height: 1.8; color: #2d3436; font-size: 1.05em; white-space: pre-wrap;"></div>
+        <button onclick="closeModal()" style="margin-top: 2rem; padding: 1rem 2rem; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; width: 100%;">Close</button>
+    </div>
+</div>
+
+<script>
+    let selectedOccasion = '';
+
+    function selectOccasion(btn, occasion) {
+        document.querySelectorAll(".occasion-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedOccasion = occasion;
+        document.getElementById("occasion").value = occasion;
+    }
+
+    function scheduleLetter() {
+        let text = document.getElementById("letterText").value;
+        let date = document.getElementById("letterDate").value;
+        let occasion = document.getElementById("occasion").value || "Scheduled Letter";
+
+        if (text === "" || date === "") {
+            alert("Please fill all required fields 💖");
+            return;
+        }
+
+        if (text.length < 10) {
+            alert("Your letter should be at least 10 characters long 💭");
+            return;
+        }
+
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+
+        if (!userData.letters) userData.letters = [];
+
+        userData.letters.push({
+            id: Date.now(),
+            text: text,
+            date: date,
+            occasion: occasion,
+            createdDate: new Date().toLocaleDateString(),
+            sent: false
+        });
+
+        users[currentUser] = userData;
+        localStorage.setItem("users", JSON.stringify(users));
+
+        showNotification(`💌 Letter scheduled for ${date}! Your love will be delivered! 💕`);
+        clearForm();
+        loadLetters();
+    }
+
+    function clearForm() {
+        document.getElementById("letterText").value = "";
+        document.getElementById("letterDate").value = "";
+        document.getElementById("occasion").value = "";
+        document.querySelectorAll(".occasion-btn").forEach(b => b.classList.remove("selected"));
+        selectedOccasion = '';
+    }
+
+    function deleteLetter(letterId) {
+        if (confirm("Delete this letter? This action cannot be undone. 😢")) {
+            let currentUser = localStorage.getItem("currentUser");
+            let users = JSON.parse(localStorage.getItem("users") || "{}");
+            let userData = users[currentUser];
+            
+            userData.letters = userData.letters.filter(l => l.id !== letterId);
+            users[currentUser] = userData;
+            localStorage.setItem("users", JSON.stringify(users));
+            
+            loadLetters();
+        }
+    }
+
+    function viewLetter(letterId) {
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+        let letter = userData.letters.find(l => l.id === letterId);
+
+        if (letter) {
+            document.getElementById("modalTitle").textContent = letter.occasion;
+            document.getElementById("modalContent").textContent = letter.text;
+            document.getElementById("letterModal").style.display = "block";
+        }
+    }
+
+    function closeModal() {
+        document.getElementById("letterModal").style.display = "none";
+    }
+
+    function showNotification(message) {
+        const notif = document.createElement("div");
+        notif.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ff4b7d, #ff6b9d);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(255, 75, 125, 0.3);
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+            font-weight: 600;
+        `;
+        notif.textContent = message;
+        document.body.appendChild(notif);
+        setTimeout(() => notif.remove(), 3000);
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById("letterModal");
+        if (event.target === modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    function loadLetters() {
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+        let letters = (userData.letters || []).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        let upcomingHTML = "";
+        let sentHTML = "";
+
+        if (letters.length === 0) {
+            document.getElementById("emptyMessage").style.display = "block";
+            document.getElementById("upcomingSection").innerHTML = "";
+            document.getElementById("sentSection").innerHTML = "";
+            return;
+        }
+
+        document.getElementById("emptyMessage").style.display = "none";
+
+        let upcoming = letters.filter(l => new Date(l.date) >= new Date());
+        let sent = letters.filter(l => new Date(l.date) < new Date());
+
+        if (upcoming.length > 0) {
+            upcomingHTML = `<div class="section-title">📬 Upcoming Letters</div><div class="letters-grid">`;
+            upcoming.forEach(letter => {
+                upcomingHTML += `<div class="letter-card">
+                    <div class="letter-header">
+                        <div class="letter-occasion">${letter.occasion}</div>
+                        <span class="letter-status upcoming">📅 Upcoming</span>
+                    </div>
+                    <div class="letter-date">Send: ${letter.date}</div>
+                    <div class="letter-content">${letter.text}</div>
+                    <div class="letter-footer">
+                        <button class="view-btn" onclick="viewLetter(${letter.id})">👁️ View</button>
+                        <button class="delete-btn" onclick="deleteLetter(${letter.id})">🗑️</button>
+                    </div>
+                </div>`;
+            });
+            upcomingHTML += `</div>`;
+        }
+
+        if (sent.length > 0) {
+            sentHTML = `<div class="section-title" style="margin-top: 2rem;">💝 Past Letters</div><div class="letters-grid">`;
+            sent.forEach(letter => {
+                sentHTML += `<div class="letter-card" style="opacity: 0.85;">
+                    <div class="letter-header">
+                        <div class="letter-occasion">${letter.occasion}</div>
+                        <span class="letter-status sent">✅ Sent</span>
+                    </div>
+                    <div class="letter-date">Sent: ${letter.date}</div>
+                    <div class="letter-content">${letter.text}</div>
+                    <div class="letter-footer">
+                        <button class="view-btn" onclick="viewLetter(${letter.id})" style="flex-grow: 1;">👁️ Read</button>
+                    </div>
+                </div>`;
+            });
+            sentHTML += `</div>`;
+        }
+
+        document.getElementById("upcomingSection").innerHTML = upcomingHTML;
+        document.getElementById("sentSection").innerHTML = sentHTML;
+    }
+
+    window.onload = function() {
+        if (!localStorage.getItem("currentUser")) {
+            window.location.href = "login.html";
+            return;
+        }
+        loadLetters();
+    }
+</script>
+
+</body>
+</html>

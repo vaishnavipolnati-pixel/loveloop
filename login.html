@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .valentine-header {
+            background: linear-gradient(135deg, #e31b44, #ff4b7d);
+            color: white;
+            padding: 2rem;
+            margin: -40px -30px 30px -30px;
+            border-radius: 15px 15px 0 0;
+            text-align: center;
+        }
+
+        .valentine-header h1 {
+            color: white;
+            font-size: 2.2em;
+            margin-bottom: 0.5rem;
+        }
+
+        .valentine-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95em;
+            margin: 0;
+        }
+
+        .login-container {
+            max-width: 420px;
+            background: linear-gradient(135deg, #fff5f7, #ffe4e1);
+            border: 2px solid #ffb6c1;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            color: #e31b44;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 2px solid #ffb6c1;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: white;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #e31b44;
+            box-shadow: 0 0 0 3px rgba(227, 27, 68, 0.1);
+        }
+        .demo-hint {
+            background: linear-gradient(135deg, #fff0f5, #ffe4e1);
+            color: #8b0000;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 0.9em;
+            border-left: 4px solid #e31b44;
+            font-weight: 500;
+        }
+        .signup-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #ffb6c1;
+        }
+        .signup-link p {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .signup-link a {
+            color: #e31b44;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .signup-link a:hover {
+            text-decoration: underline;
+            color: #ff4b7d;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 50%, #ffd4dc 100%);
+        }
+
+        .container {
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe4e1 100%);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container login-container">
+    <div class="valentine-header">
+        <h1>💕 Welcome Back 💕</h1>
+        <p>Your journey of love continues here</p>
+    </div>
+    <div style="padding: 40px 30px;">
+        <p style="text-align: center; color: #636e72; margin-bottom: 20px;">Log in to access your bond with your special person.</p>
+
+        <div class="demo-hint">
+            💡 <strong>Try the demo:</strong> couple@love.com | 1234
+        </div>
+
+        <div class="form-group">
+            <label for="email">📧 Email Address</label>
+            <input type="email" id="email" class="input-field" placeholder="Enter your email" value="couple@love.com">
+        </div>
+
+        <div class="form-group">
+            <label for="password">🔐 Password</label>
+            <input type="password" id="password" class="input-field" placeholder="Enter your password" value="1234">
+        </div>
+
+        <button onclick="login()" style="width: 100%; padding: 14px; font-size: 16px; background: linear-gradient(135deg, #e31b44, #ff4b7d);">❤️ Login to Your Account</button>
+
+        <div class="signup-link">
+            <p>Don't have an account yet?</p>
+            <a href="signup.html">Create a new account →</a>
+        </div>
+    </div>
+</div>
+<script>
+    function login() {
+        let email = document.getElementById("email").value;
+        let password = document.getElementById("password").value;
+
+        if (!email || !password) {
+            alert("Please fill all fields 💖");
+            return;
+        }
+
+        // Get existing users
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        
+        if (users[email] && users[email].password === password) {
+            localStorage.setItem("currentUser", email);
+            localStorage.setItem("partnerEmail", users[email].partnerEmail || "");
+            window.location.href = "dashboard.html";
+        } else {
+            alert("Invalid email or password ❌");
+        }
+    }
+
+    // Check if already logged in
+    window.onload = function() {
+        if (localStorage.getItem("currentUser")) {
+            window.location.href = "dashboard.html";
+        }
+    }
+</script>
+
+</body>
+</html>

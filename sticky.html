@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sticky Notes - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary: #ff4b7d;
+            --primary-light: #ff6b9d;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #fff5f7 100%);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            padding: 2rem;
+            color: white;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(255, 75, 125, 0.2);
+        }
+
+        .page-header h1 {
+            color: white;
+            font-size: 2.2em;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        .feature-description {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            border-left: 4px solid white;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .page-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 1.5rem 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 {
+            font-size: 1.4em;
+            color: #2d3436;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 0.7rem;
+            font-size: 0.95em;
+        }
+
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #ffe0e6;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 75, 125, 0.1);
+        }
+
+        .mood-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .mood-btn {
+            padding: 1rem;
+            border: 2px solid #ffe0e6;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .mood-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .mood-btn.selected {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .button-group button {
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .button-group button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 75, 125, 0.2);
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .sticky-note {
+            position: relative;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+            border-left: 5px solid var(--primary);
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .sticky-note.angry {
+            background: linear-gradient(135deg, #ff6b6b, #ff8787);
+            color: white;
+        }
+
+        .sticky-note.sad {
+            background: linear-gradient(135deg, #74b9ff, #81ecec);
+            color: white;
+        }
+
+        .sticky-note.love {
+            background: linear-gradient(135deg, #ff6b9d, #ffc0cb);
+            color: white;
+        }
+
+        .sticky-note.funny {
+            background: linear-gradient(135deg, #ffda77, #ffd93d);
+            color: #2d3436;
+        }
+
+        .sticky-note.happy {
+            background: linear-gradient(135deg, #6bcb77, #90ff8f);
+            color: white;
+        }
+
+        .sticky-note.sweet {
+            background: linear-gradient(135deg, #a8a8ff, #dab6ff);
+            color: white;
+        }
+
+        .sticky-note:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .note-mood {
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        .delete-btn {
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: rgba(0, 0, 0, 0.4);
+            transform: scale(1.1);
+        }
+
+        .note-text {
+            font-size: 0.95em;
+            line-height: 1.6;
+            word-break: break-word;
+            flex-grow: 1;
+            margin-bottom: 1rem;
+        }
+
+        .note-meta {
+            font-size: 0.8em;
+            opacity: 0.8;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            padding-top: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 1rem;
+        }
+
+        .back-button {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-button button {
+            background: linear-gradient(135deg, #999, #bbb);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 1.8em;
+            }
+
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <h1>📝 Sticky Notes</h1>
+    <p>Leave sweet (or angry!) messages for each other</p>
+    <div class="feature-description">
+        💝 <strong>What this is for:</strong> Write quick, heartfelt messages to your partner. Having a rough day? Leave an angry note and they'll understand. Want to make them smile? Leave a funny message. Perfect for expressing emotions in the moment!
+    </div>
+</div>
+
+<div class="page-content">
+    <!-- Create Note Card -->
+    <div class="card">
+        <h2>✨ Write a New Note</h2>
+
+        <div class="form-group">
+            <label for="noteInput">💭 Your Message</label>
+            <textarea id="noteInput" placeholder="Express yourself... be sweet, angry, funny, romantic, or thoughtful!" rows="5"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="noteMood">🎭 How are you feeling?</label>
+            <div class="mood-buttons">
+                <button class="mood-btn" onclick="selectMood(this, 'angry')">😠 Angry</button>
+                <button class="mood-btn" onclick="selectMood(this, 'sad')">😢 Sad</button>
+                <button class="mood-btn" onclick="selectMood(this, 'funny')">😄 Funny</button>
+                <button class="mood-btn" onclick="selectMood(this, 'happy')">😊 Happy</button>
+                <button class="mood-btn" onclick="selectMood(this, 'love')">😍 Love</button>
+                <button class="mood-btn" onclick="selectMood(this, 'sweet')">🥰 Sweet</button>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button onclick="addNote()">💾 Add Note</button>
+            <button onclick="clearNote()" style="background: linear-gradient(135deg, #999, #bbb);">Clear</button>
+        </div>
+    </div>
+
+    <!-- Notes Collection -->
+    <div class="card">
+        <h2>💌 Your Notes</h2>
+        <div id="notesContainer"></div>
+    </div>
+
+    <div class="back-button">
+        <button onclick="window.location.href='dashboard.html'">⬅ Back to Dashboard</button>
+    </div>
+</div>
+
+<script>
+    let selectedMood = 'sweet';
+
+    function selectMood(btn, mood) {
+        document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedMood = mood;
+    }
+
+    function addNote() {
+        let noteText = document.getElementById("noteInput").value;
+
+        if (noteText === "") {
+            alert("Write something first 💖");
+            return;
+        }
+
+        if (noteText.length < 3) {
+            alert("Your note should be at least 3 characters 💭");
+            return;
+        }
+
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+
+        if (!userData.stickyNotes) userData.stickyNotes = [];
+
+        userData.stickyNotes.push({
+            id: Date.now(),
+            text: noteText,
+            mood: selectedMood,
+            createdDate: new Date().toLocaleDateString(),
+            createdTime: new Date().toLocaleTimeString()
+        });
+
+        users[currentUser] = userData;
+        localStorage.setItem("users", JSON.stringify(users));
+
+        alert("💌 Note saved! Your partner will see it soon!");
+        clearNote();
+        loadNotes();
+    }
+
+    function clearNote() {
+        document.getElementById("noteInput").value = "";
+        document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("selected"));
+        selectedMood = 'sweet';
+    }
+
+    function deleteNote(noteId) {
+        if (confirm("Delete this note? 🗑️")) {
+            let currentUser = localStorage.getItem("currentUser");
+            let users = JSON.parse(localStorage.getItem("users") || "{}");
+            let userData = users[currentUser];
+            
+            userData.stickyNotes = userData.stickyNotes.filter(n => n.id !== noteId);
+            users[currentUser] = userData;
+            localStorage.setItem("users", JSON.stringify(users));
+            
+            loadNotes();
+        }
+    }
+
+    function loadNotes() {
+        let currentUser = localStorage.getItem("currentUser");
+        let users = JSON.parse(localStorage.getItem("users") || "{}");
+        let userData = users[currentUser];
+        let notes = (userData.stickyNotes || []).reverse();
+
+        let html = "";
+        if (notes.length === 0) {
+            html = `<div class="empty-state">
+                <div class="empty-state-icon">📝</div>
+                <p style="font-size: 1.1em;">No sticky notes yet. Leave a sweet message! 💌</p>
+            </div>`;
+        } else {
+            html = `<div class="notes-grid">`;
+            notes.forEach(note => {
+                let moodEmoji = {
+                    'angry': '😠',
+                    'sad': '😢',
+                    'funny': '😄',
+                    'happy': '😊',
+                    'love': '😍',
+                    'sweet': '🥰'
+                }[note.mood] || '🥰';
+
+                html += `<div class="sticky-note ${note.mood}">
+                    <div class="note-header">
+                        <div class="note-mood">${moodEmoji}</div>
+                        <button class="delete-btn" onclick="deleteNote(${note.id})">✕</button>
+                    </div>
+                    <div class="note-text">${note.text}</div>
+                    <div class="note-meta">
+                        <span>${note.createdDate}</span>
+                        <span>${note.createdTime}</span>
+                    </div>
+                </div>`;
+            });
+            html += `</div>`;
+        }
+        document.getElementById("notesContainer").innerHTML = html;
+    }
+
+    window.onload = function() {
+        if (!localStorage.getItem("currentUser")) {
+            window.location.href = "login.html";
+            return;
+        }
+        loadNotes();
+    }
+</script>
+
+</body>
+</html>

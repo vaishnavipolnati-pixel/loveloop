@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Couple Personality Matcher - LoveLoop</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary: #ff4b7d;
+            --primary-light: #ff6b9d;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #fff5f7 100%);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            padding: 2rem;
+            color: white;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(255, 75, 125, 0.2);
+        }
+
+        .page-header h1 {
+            color: white;
+            font-size: 2.2em;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        .page-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 1.5rem 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 {
+            font-size: 1.4em;
+            color: #2d3436;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+        }
+
+        .quiz-question {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #ffe0e6;
+        }
+
+        .quiz-question:last-child {
+            border-bottom: none;
+        }
+
+        .question-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 1rem;
+        }
+
+        .question-number {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        .answer-options {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .answer-option {
+            padding: 1rem;
+            border: 2px solid #ffe0e6;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .answer-option input[type="radio"] {
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+        }
+
+        .answer-option:hover {
+            border-color: var(--primary);
+            background: rgba(255, 75, 125, 0.05);
+        }
+
+        .answer-option.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(255, 75, 125, 0.05), rgba(255, 107, 157, 0.05));
+        }
+
+        .answer-text {
+            flex: 1;
+        }
+
+        .submit-btn {
+            padding: 1rem 3rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 2rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 75, 125, 0.2);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, rgba(255, 75, 125, 0.1), rgba(255, 107, 157, 0.1));
+            border: 2px solid var(--primary);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .result-emoji {
+            font-size: 3em;
+            margin-bottom: 1rem;
+        }
+
+        .result-title {
+            font-size: 1.8em;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-subtitle {
+            font-size: 1.2em;
+            color: #636e72;
+            margin-bottom: 1rem;
+        }
+
+        .result-description {
+            color: #2d3436;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .traits-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .trait-badge {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 0.7rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .movie-reference {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
+        }
+
+        .movie-ref-title {
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .movie-ref-couple {
+            color: #636e72;
+            margin: 0.3rem 0;
+        }
+
+        .ai-generator-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            margin-top: 1.5rem;
+        }
+
+        .ai-generator-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .back-button {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .back-button button {
+            background: linear-gradient(135deg, #999, #bbb);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-button button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ffe0e6;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .quiz-question {
+            animation: slideIn 0.4s ease-out;
+            animation-fill-mode: both;
+        }
+
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 1.8em;
+            }
+
+            .traits-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <h1>💕 Couple Personality Matcher</h1>
+    <p>Discover your romantic archetype and movie character pairing</p>
+</div>
+
+<div class="page-content">
+
+    <div class="card">
+        <h2>🎭 Love Story Quiz</h2>
+        <p style="color: #636e72; margin-bottom: 1.5rem;">
+            Answer a few questions about your relationship and personality to discover which romantic couple archetype matches you best!
+        </p>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <form id="quizForm">
+            <!-- Question 1 -->
+            <div class="quiz-question">
+                <div class="question-title">
+                    <span class="question-number">1/8</span>
+                    What best describes your relationship style?
+                </div>
+                <div class="answer-options">
+                    <label class="answer-option">
+                        <input type="radio" name="q1" value="classic" onchange="updateProgress()">
+                        <span class="answer-text">💞 Classic and timeless - we communicate deeply</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q1" value="epic" onchange="updateProgress()">
+                        <span class="answer-text">🎭 Epic and dramatic - we feel everything intensely</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q1" value="artistic" onchange="updateProgress()">
+                        <span class="answer-text">🎨 Artistic and creative - we inspire each other</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q1" value="adventure" onchange="updateProgress()">
+                        <span class="answer-text">🏔️ Adventure-filled - we explore together</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="quiz-question">
+                <div class="question-title">
+                    <span class="question-number">2/8</span>
+                    How do you prefer to spend time together?
+                </div>
+                <div class="answer-options">
+                    <label class="answer-option">
+                        <input type="radio" name="q2" value="intimate" onchange="updateProgress()">
+                        <span class="answer-text">🕯️ Intimate moments alone, deep conversations</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q2" value="dream" onchange="updateProgress()">
+                        <span class="answer-text">✨ Dreaming and creating together, artsy activities</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q2" value="explorative" onchange="updateProgress()">
+                        <span class="answer-text">🗺️ Traveling and exploring new places</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q2" value="glamorous" onchange="updateProgress()">
+                        <span class="answer-text">💎 Upscale experiences, dressed up and fancy</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="quiz-question">
+                <div class="question-title">
+                    <span class="question-number">3/8</span>
+                    What's your communication style?
+                </div>
+                <div class="answer-options">
+                    <label class="answer-option">
+                        <input type="radio" name="q3" value="witty" onchange="updateProgress()">
+                        <span class="answer-text">💬 Witty banter and intellectual debates</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q3" value="emotional" onchange="updateProgress()">
+                        <span class="answer-text">💭 Deep, emotional, heartfelt sharing</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q3" value="playful" onchange="updateProgress()">
+                        <span class="answer-text">😄 Playful, fun, full of laughter</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q3" value="poetic" onchange="updateProgress()">
+                        <span class="answer-text">📖 Poetic and expressive, art-based</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="quiz-question">
+                <div class="question-title">
+                    <span class="question-number">4/8</span>
+                    How do you handle challenges?
+                </div>
+                <div class="answer-options">
+                    <label class="answer-option">
+                        <input type="radio" name="q4" value="together" onchange="updateProgress()">
+                        <span class="answer-text">🤝 We face it together, united and strong</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q4" value="support" onchange="updateProgress()">
+                        <span class="answer-text">💪 We support each other's goals and dreams</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q4" value="romantic" onchange="updateProgress()">
+                        <span class="answer-text">😍 We lean into romance to get through</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q4" value="humor" onchange="updateProgress()">
+                        <span class="answer-text">😂 We use humor and positivity</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 5 -->
+            <div class="quiz-question">
+                <div class="question-title">
+                    <span class="question-number">5/8</span>
+                    What's your love language?
+                </div>
+                <div class="answer-options">
+                    <label class="answer-option">
+                        <input type="radio" name="q5" value="words" onchange="updateProgress()">
+                        <span class="answer-text">💌 Words of affirmation and compliments</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q5" value="time" onchange="updateProgress()">
+                        <span class="answer-text">⏰ Quality time and undivided attention</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q5" value="gifts" onchange="updateProgress()">
+                        <span class="answer-text">🎁 Thoughtful gifts and gestures</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q5" value="acts" onchange="updateProgress()">
+                        <span class="answer-text">👐 Acts of service and support</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 6 -->
+            <div class="quiz-question">
+                <div class="question-title">
+                    <span class="question-number">6/8</span>
+                    How would you describe your aesthetic?
+                </div>
+                <div class="answer-options">
+                    <label class="answer-option">
+                        <input type="radio" name="q6" value="vintage" onchange="updateProgress()">
+                        <span class="answer-text">🕰️ Vintage and nostalgic</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q6" value="bohemian" onchange="updateProgress()">
+                        <span class="answer-text">🌸 Bohemian and artistic</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q6" value="modern" onchange="updateProgress()">
+                        <span class="answer-text">✨ Modern and contemporary</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q6" value="luxury" onchange="updateProgress()">
+                        <span class="answer-text">💎 Luxury and high-fashion</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 7 -->
+            <div class="quiz-question">
+                <div class="question-title">
+                    <span class="question-number">7/8</span>
+                    What's your biggest strength as a couple?
+                </div>
+                <div class="answer-options">
+                    <label class="answer-option">
+                        <input type="radio" name="q7" value="passion" onchange="updateProgress()">
+                        <span class="answer-text">🔥 Our passion and intensity</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q7" value="creativity" onchange="updateProgress()">
+                        <span class="answer-text">🎨 Our creativity and inspiration</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q7" value="adventure" onchange="updateProgress()">
+                        <span class="answer-text">🏔️ Our sense of adventure</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q7" value="intelligence" onchange="updateProgress()">
+                        <span class="answer-text">💡 Our intelligence and wit</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 8 -->
+            <div class="quiz-question">
+                <div class="question-title">
+                    <span class="question-number">8/8</span>
+                    What kind of future are you envisioning?
+                </div>
+                <div class="answer-options">
+                    <label class="answer-option">
+                        <input type="radio" name="q8" value="together" onchange="updateProgress()">
+                        <span class="answer-text">💕 Growing old together peacefully</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q8" value="dreams" onchange="updateProgress()">
+                        <span class="answer-text">🌟 Achieving our dreams together</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q8" value="world" onchange="updateProgress()">
+                        <span class="answer-text">🌍 Exploring the world together</span>
+                    </label>
+                    <label class="answer-option">
+                        <input type="radio" name="q8" value="empire" onchange="updateProgress()">
+                        <span class="answer-text">👑 Building an empire together</span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="button" class="submit-btn" onclick="submitQuiz()">
+                🎭 Discover Your Archetype!
+            </button>
+        </form>
+
+        <div id="results" style="display: none;"></div>
+    </div>
+
+    <div class="back-button">
+        <button onclick="window.location.href='dashboard.html'">⬅ Back to Dashboard</button>
+    </div>
+
+</div>
+
+<script>
+    const archetypes = {
+        'notebook': {
+            name: 'The Notebook Romance',
+            emoji: '📔',
+            movie: 'The Notebook',
+            description: 'Your love is classic, timeless, and deeply passionate. Like the iconic couple from The Notebook, you communicate with profound emotional depth and passion. Your relationship transcends time and trends, rooted in genuine connection. You\'re both nostalgic and deeply romantic.',
+            traits: ['Passionate', 'Emotional', 'Timeless', 'Communicative', 'Devoted', 'Nostalgic'],
+            aiStyle: 'vintage aesthetic, soft lighting, intimate moments, oil painting style'
+        },
+        'titanic': {
+            name: 'Titanic Epic',
+            emoji: '🚢',
+            movie: 'Titanic',
+            description: 'Your love is epic, grand, and unforgettable. You feel everything intensely and aren\'t afraid of dramatic passion. Like this legendary couple, your story is marked by grand moments and deep emotional peaks. You\'re willing to face anything together.',
+            traits: ['Dramatic', 'Intense', 'Epic', 'Devoted', 'Brave', 'Unforgettable'],
+            aiStyle: 'dramatic lighting, grand settings, historical elegance, cinematic'
+        },
+        'lalaland': {
+            name: 'La La Land',
+            emoji: '🎬',
+            movie: 'La La Land',
+            description: 'Your relationship is artistic, creative, and mutually inspiring. You both celebrate each other\'s dreams and work together to achieve them. Like this modern couple, you\'re dreamers who support each other\'s ambitions while creating beautiful memories together.',
+            traits: ['Artistic', 'Supportive', 'Creative', 'Dreamy', 'Inspiring', 'Contemporary'],
+            aiStyle: 'cinematic lighting, artistic composition, dreamy atmosphere, modern'
+        },
+        'pride': {
+            name: 'Pride & Prejudice',
+            emoji: '📚',
+            movie: 'Pride and Prejudice',
+            description: 'Your love is built on intellect, wit, and mutual respect. You appreciate intelligent banter and understand each other on a deep intellectual level. Like Elizabeth and Mr. Darcy, you\'ve possibly had your misunderstandings, but your connection is sophisticated and profound.',
+            traits: ['Witty', 'Intelligent', 'Sophisticated', 'Charming', 'Respectful', 'Debater'],
+            aiStyle: 'elegant poses, refined aesthetic, period romance, sophisticated'
+        },
+        'princess': {
+            name: 'The Princess Bride',
+            emoji: '⚔️',
+            movie: 'The Princess Bride',
+            description: 'Your love is adventurous, whimsical, and magical. You face challenges together with humor and heart. Like this fairytale couple, your relationship has an element of fantasy and play - you make each other laugh while taking on the world together.',
+            traits: ['Adventurous', 'Whimsical', 'Magical', 'Playful', 'Brave', 'Enchanted'],
+            aiStyle: 'fantasy setting, magical effects, enchanted atmosphere, adventure'
+        },
+        'crazy': {
+            name: 'Crazy Rich Asians',
+            emoji: '💎',
+            movie: 'Crazy Rich Asians',
+            description: 'Your relationship is glamorous, confident, and modern. You\'re both stylish, sophisticated, and stand out. Like this contemporary couple, you believe in luxury experiences, bold fashion choices, and living your best life together. You\'re confident and fabulous.',
+            traits: ['Glamorous', 'Confident', 'Modern', 'Stylish', 'Bold', 'Luxurious'],
+            aiStyle: 'luxury setting, contemporary style, confident poses, high-fashion'
+        },
+        'moonlight': {
+            name: 'Moonlight Lovers',
+            emoji: '🌙',
+            movie: 'Moonlight Romance',
+            description: 'Your love is tender, intimate, and profoundly connected. You find beauty in quiet moments and emotional vulnerability. Like this intimate couple, your relationship is about deep soul connection - you understand each other without words, and your hearts beat as one.',
+            traits: ['Tender', 'Intimate', 'Soulful', 'Deep', 'Vulnerable', 'Connected'],
+            aiStyle: 'soft lighting, moonlight, intimate moments, emotional depth'
+        },
+        'eternal': {
+            name: 'Eternal Sunshine',
+            emoji: '☀️',
+            movie: 'Eternal Sunshine of the Spotless Mind',
+            description: 'Your love is quirky, unconventional, and beautifully unique. You don\'t follow society\'s rules and celebrate what makes you different together. Like this eccentric couple, your relationship is one-of-a-kind with artistic flair and an appreciation for the wonderfully weird.',
+            traits: ['Quirky', 'Unique', 'Unconventional', 'Artistic', 'Free-spirited', 'Colorful'],
+            aiStyle: 'artistic, colorful, unconventional, anime or digital art style'
+        }
+    };
+
+    const archetypeMapping = {
+        // Map answers to archetypes
+        'classic-intimate-witty-together-words-vintage-passion-together': 'notebook',
+        'epic-intimate-emotional-together-time-vintage-passion-together': 'titanic',
+        'artistic-dream-poetic-support-time-bohemian-creativity-dreams': 'lalaland',
+        'classic-intimate-witty-together-words-vintage-intelligence-together': 'pride',
+        'adventure-explorative-playful-together-acts-bohemian-adventure-world': 'princess',
+        'glamorous-glamorous-witty-support-gifts-luxury-intelligence-empire': 'crazy',
+        'classic-intimate-emotional-romantic-time-vintage-passion-together': 'moonlight',
+        'artistic-explorative-playful-humor-time-bohemian-creativity-dreams': 'eternal'
+    };
+
+    function updateProgress() {
+        const form = document.getElementById('quizForm');
+        const inputs = form.querySelectorAll('input[type="radio"]:checked');
+        const progress = (inputs.length / 8) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+    }
+
+    function getArchetype() {
+        const answers = [];
+        for (let i = 1; i <= 8; i++) {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            if (selected) {
+                answers.push(selected.value);
+            }
+        }
+
+        if (answers.length !== 8) {
+            alert('Please answer all questions! ❤️');
+            return null;
+        }
+
+        // Scoring system
+        let scores = {};
+        for (let type in archetypes) {
+            scores[type] = 0;
+        }
+
+        // Q1 mapping
+        const q1Map = {
+            'classic': 'notebook',
+            'epic': 'titanic',
+            'artistic': 'lalaland',
+            'adventure': 'princess'
+        };
+        scores[q1Map[answers[0]]] += 5;
+
+        // Q2 mapping
+        const q2Map = {
+            'intimate': 'moonlight',
+            'dream': 'lalaland',
+            'explorative': 'princess',
+            'glamorous': 'crazy'
+        };
+        scores[q2Map[answers[1]]] += 5;
+
+        // Q3 mapping
+        const q3Map = {
+            'witty': 'pride',
+            'emotional': 'notebook',
+            'playful': 'eternal',
+            'poetic': 'lalaland'
+        };
+        scores[q3Map[answers[2]]] += 5;
+
+        // Q4 mapping
+        const q4Map = {
+            'together': 'titanic',
+            'support': 'lalaland',
+            'romantic': 'notebook',
+            'humor': 'princess'
+        };
+        scores[q4Map[answers[3]]] += 3;
+
+        // Q5 mapping
+        const q5Map = {
+            'words': 'notebook',
+            'time': 'moonlight',
+            'gifts': 'crazy',
+            'acts': 'lalaland'
+        };
+        scores[q5Map[answers[4]]] += 3;
+
+        // Q6 mapping
+        const q6Map = {
+            'vintage': 'notebook',
+            'bohemian': 'eternal',
+            'modern': 'lalaland',
+            'luxury': 'crazy'
+        };
+        scores[q6Map[answers[5]]] += 3;
+
+        // Q7 mapping
+        const q7Map = {
+            'passion': 'titanic',
+            'creativity': 'eternal',
+            'adventure': 'princess',
+            'intelligence': 'pride'
+        };
+        scores[q7Map[answers[6]]] += 3;
+
+        // Q8 mapping
+        const q8Map = {
+            'together': 'notebook',
+            'dreams': 'lalaland',
+            'world': 'princess',
+            'empire': 'crazy'
+        };
+        scores[q8Map[answers[7]]] += 3;
+
+        // Find highest score
+        let maxType = 'notebook';
+        let maxScore = 0;
+        for (let type in scores) {
+            if (scores[type] > maxScore) {
+                maxScore = scores[type];
+                maxType = type;
+            }
+        }
+
+        return maxType;
+    }
+
+    function submitQuiz() {
+        const archetypeKey = getArchetype();
+        if (!archetypeKey) return;
+
+        const archetype = archetypes[archetypeKey];
+
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.innerHTML = `
+            <div class="result-card">
+                <div class="result-emoji">${archetype.emoji}</div>
+                <div class="result-title">${archetype.name}</div>
+                <div class="result-subtitle">Your Romantic Archetype</div>
+                <div class="result-description">${archetype.description}</div>
+
+                <div style="margin-top: 1.5rem;">
+                    <strong>Your Key Traits:</strong>
+                    <div class="traits-list">
+                        ${archetype.traits.map(t => `<div class="trait-badge">${t}</div>`).join('')}
+                    </div>
+                </div>
+
+                <div class="movie-reference">
+                    <div class="movie-ref-title">📽️ Your Movie Inspiration</div>
+                    <div class="movie-ref-couple">${archetype.movie}</div>
+                </div>
+
+                <button class="ai-generator-btn" onclick="window.location.href='ai-couples.html?archetype=${archetypeKey}'">
+                    ✨ Generate AI Image as ${archetype.name}
+                </button>
+            </div>
+        `;
+
+        resultsDiv.style.display = 'block';
+        resultsDiv.scrollIntoView({ behavior: 'smooth' });
+
+        // Save result
+        const currentUser = localStorage.getItem("currentUser");
+        const users = JSON.parse(localStorage.getItem("users") || "{}");
+        users[currentUser].personalityArchetype = archetypeKey;
+        localStorage.setItem("users", JSON.stringify(users));
+    }
+
+    window.addEventListener('load', () => {
+        if (!localStorage.getItem("currentUser")) {
+            window.location.href = "login.html";
+        }
+    });
+</script>
+
+</body>
+</html>
